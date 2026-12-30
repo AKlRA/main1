@@ -33,7 +33,7 @@ export default function Mosaic({ src, alt, cols, rows, ratio, className = '' }: 
   return (
     <div ref={root} role="img" aria-label={alt} className={`grid ${className}`} style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, aspectRatio: `${cols} / ${rows}` }}>
       {Array.from({ length: cols * rows }, (_, k) => (
-        <span key={k} className="notch border border-ink/30 bg-origin-border [--cut:calc(var(--u)*0.2)] [--edge:transparent]" style={{ backgroundImage: `url(${src})`, backgroundSize: `${cols * 100}% ${rows * 100 * h}%`, backgroundPosition: `${((k % cols) / (cols - 1)) * 100}% ${((Math.floor(k / cols)) / (rows * h - 1)) * 100}%` }} />
+        <span key={k} className="border border-ink/30 bg-origin-border " style={{ backgroundImage: `url(${src})`, backgroundSize: `${cols * 100}% ${rows * 100 * h}%`, backgroundPosition: `${((k % cols) / (cols - 1)) * 100}% ${((Math.floor(k / cols)) / (rows * h - 1)) * 100}%` }} />
       ))}
     </div>
   );

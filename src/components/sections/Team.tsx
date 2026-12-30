@@ -7,7 +7,7 @@ const SMALL: Cell[] = [[1, 8, 9], [0, 9, 'ink'], [2, 10, 3], [1, 11, 'line']];
 
 export default function Team() {
   return (
-    <section className="joints relative overflow-clip pb-(--u)">
+    <section className="relative overflow-clip pb-(--u)">
       <Tiles cells={WIDE} small={SMALL} />
       <div className="relative grid px-(--gutter) pt-[calc(var(--nav)+var(--u))] lg:min-h-[calc(var(--u)*9)] lg:grid-cols-[1fr_calc(var(--u)*5)] lg:pr-[calc(var(--u)*2)] lg:pt-0">
         <div className="self-center lg:ml-(--u)">
@@ -18,7 +18,7 @@ export default function Team() {
       </div>
       <ul className="relative mx-(--gutter) mt-(--u) grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {team.map((m) => (
-          <li key={m.id} className="group notch flex flex-col overflow-hidden border border-ink/50 bg-paper">
+          <li key={m.id} className="group flex flex-col overflow-hidden border border-ink/50 bg-paper">
             {/* Portraits print in ink and develop to full colour under the pointer. */}
             <div className="relative aspect-[4/5] overflow-hidden bg-ink">
               <img src={m.image} alt={m.name} loading="lazy" className="size-full object-cover opacity-90 mix-blend-screen contrast-110 grayscale" />

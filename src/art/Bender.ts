@@ -147,12 +147,14 @@ const APOLLO_ARM = (s: ApolloState, p: { x: number; y: number }, px: number) => 
 const under = (x: number) => 352 + 24 * ss(700, 560, x) + 14 * ss(850, 960, x);
 
 /** Apollo Belvedere, after Hendrick Goltzius, c. 1592 (Cleveland Museum of Art, CC0). The arm points; the cloak hangs from it. */
+/** How far the arm is lifted at rest, in radians: enough to clear the words in the hero. */
+const RAISE = 0.3;
 export const APOLLO: Figure<ApolloState> = {
   view: [190, 40, 850, 600],
   layers: [{ src: '/art/apollo.webp', box: [190, 60, 844, 740] }],
-  state: () => ({ up: 0, fore: 0, head: 0, vu: 0, vf: 0, vh: 0, x: 0, cloth: hang(), t: 0 }),
+  state: () => ({ up: -RAISE, fore: -RAISE * 1.15, head: 0, vu: 0, vf: 0, vh: 0, x: 0, cloth: hang(), t: 0 }),
   update(s, t, dt, time) {
-    let up = Math.sin(time * 0.55) * 0.045 - 0.02, fore = Math.sin(time * 0.55 - 0.8) * 0.045, head = Math.sin(time * 0.4) * 0.02;
+    let up = Math.sin(time * 0.55) * 0.045 - 0.02 - RAISE, fore = Math.sin(time * 0.55 - 0.8) * 0.045 - RAISE * 1.15, head = Math.sin(time * 0.4) * 0.02;
     if (t) {
       const a = wrap(Math.atan2(t.y - 300, t.x - 612));
       const front = Math.abs(a) < 2;

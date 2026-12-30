@@ -29,16 +29,6 @@ export interface TeamMember {
   image: string;
 }
 
-export interface PricingPlan {
-  id: string;
-  name: string;
-  price: string;
-  originalPrice?: string;
-  description: string;
-  features: string[];
-  recommended?: boolean;
-}
-
 export interface Testimonial {
   id: string;
   clientName: string;

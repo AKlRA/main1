@@ -46,7 +46,7 @@ export default function CaseStudy() {
         <div className="lg:col-span-7">
           <div
             ref={box}
-            className="relative aspect-[16/10] cursor-ew-resize touch-pan-y select-none overflow-hidden notch border border-tint [--cut:calc(var(--u)*0.4)] [--edge:var(--color-tint)]"
+            className="relative aspect-[16/10] cursor-ew-resize touch-pan-y select-none overflow-hidden border border-tint  "
             onPointerDown={(e) => { held.current = true; e.currentTarget.setPointerCapture(e.pointerId); at(e); }}
             onPointerMove={(e) => { if (held.current) at(e); }}
             onPointerUp={() => { held.current = false; }}
@@ -72,7 +72,7 @@ export default function CaseStudy() {
             {t.growthStats.map((s) => (
               <div key={s.label} className="flex flex-col pt-5">
                 <dt className="order-last text-soft">{s.label}</dt>
-                <dd className="tabular text-title text-ink">{s.value}</dd>
+                <dd className="narrow tabular text-title text-ink">{s.value}</dd>
               </div>
             ))}
           </dl>

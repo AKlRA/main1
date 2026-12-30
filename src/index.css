@@ -1,8 +1,10 @@
-@import "@fontsource-variable/host-grotesk/wght.css";
+@import "@fontsource-variable/special-gothic/wdth.css";
 @import "tailwindcss";
 
 /* The big scenes sit side by side on wide screens and stack on tall ones (0.9 matches Work.tsx and Statement.tsx). */
 @custom-variant beside (@media (min-aspect-ratio: 9/10));
+/* A phone on its side. */
+@custom-variant flat (@media (max-height: 500px) and (min-aspect-ratio: 9/10));
 @custom-variant above (@media (max-aspect-ratio: 9/10));
 
 /* One green ink, as on a banknote. Everything is a tint or a shade of it. Spark is only for faults and for whatever is picked right now. The drawings take theirs from src/art/palette.ts. */
@@ -20,14 +22,14 @@
   --color-rule: #c6d8cb;
   --color-spark: #ff5a3c;
 
-  --font-sans: 'Host Grotesk Variable', system-ui, sans-serif;
+  --font-sans: 'Special Gothic Variable', system-ui, sans-serif;
 
-  --text-display: clamp(2.35rem, 4.3vw, 5.4rem);
-  --text-display--line-height: 1.08;
-  --text-title: clamp(2rem, 3.5vw, 4.4rem);
-  --text-title--line-height: 1.1;
-  --text-head: clamp(1.4rem, 2vw, 1.85rem);
-  --text-head--line-height: 1.2;
+  --text-display: clamp(min(2.95rem, 12.3vw), 5.2vw, 6rem);
+  --text-display--line-height: 0.98;
+  --text-title: clamp(2.35rem, 3.9vw, 4.6rem);
+  --text-title--line-height: 1.02;
+  --text-head: clamp(1.45rem, 2.1vw, 2rem);
+  --text-head--line-height: 1.15;
   --text-lead: clamp(1.1rem, 1.35vw, 1.3rem);
   --text-lead--line-height: 1.5;
 
@@ -35,23 +37,19 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-/* Registered so that the clipped corner can grow and shrink. */
-@property --cut { syntax: '<length>'; inherits: true; initial-value: 0px; }
-
 :root {
   --z-chrome: 40;
   --z-menu: 60;
   --z-modal: 70;
   --z-curtain: 80;
   --z-skip: 100;
-  /* The page is laid on a grid: 20 across, or 8 on a phone. Everything on it has the same shape: a square tile with one corner clipped, like a punched card. */
-  --cut: calc(var(--u) * 0.24);
+  /* The page is laid on a grid: 20 across, or 8 on a phone. Everything on it is square. */
   --u: 5vw;
   --gutter: var(--u);
-  --nav: max(var(--u), 3.75rem);
+  --nav: 4.25rem;
   --focus: var(--color-ink);
 }
-@media (max-width: 1023px) { :root { --u: 12.5vw; --gutter: calc(var(--u) / 2); --nav: clamp(3.75rem, var(--u), 4.5rem); } }
+@media (max-width: 1023px) { :root { --u: 12.5vw; --gutter: calc(var(--u) / 2); --nav: 3.75rem; } }
 [data-surface='ink'] { --focus: #ffffff; }
 
 @layer base {
@@ -69,7 +67,8 @@
     line-height: 1.55;
     overflow-x: clip;
   }
-  h1, h2, h3 { font-weight: 400; letter-spacing: -0.03em; text-wrap: balance; }
+  /* One family in two widths: narrow for headings, like the engravers' gothics on old banknotes, and normal for reading. */
+  h1, h2, h3, .narrow { font-weight: 500; font-stretch: 84%; letter-spacing: -0.012em; text-wrap: balance; }
   p { text-wrap: pretty; }
   ::selection { background: var(--color-ink); color: #fff; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
@@ -104,65 +103,30 @@
   /* Room for descenders inside the line masks. */
   .hero-title > div { padding-bottom: 0.14em; margin-bottom: -0.14em; }
 
-  /* Buttons are tiles too: the filled one is labelled top left, the outlined one bottom right. */
   .btn {
     --from: var(--color-ink);
     --to: var(--color-night);
-    position: relative;
-    --cut: clamp(0.8rem, calc(var(--u) * 0.2), 1.15rem);
     display: inline-flex;
-    align-items: flex-start;
-    justify-content: flex-start;
+    align-items: center;
+    justify-content: center;
     gap: 0.6rem;
-    min-width: clamp(8.75rem, calc(var(--u) * 2), 13rem);
-    min-height: clamp(4rem, var(--u), 6.5rem);
-    padding: 0.55rem 0.8rem 0.65rem;
-    line-height: 1.25;
-    text-align: left;
+    min-height: 3.5rem;
+    padding: 0.5rem 1.6rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
     color: #fff;
     background: linear-gradient(0deg, var(--to) 50%, var(--from) 50%) 0 0 / 100% 201% no-repeat;
-    transition: background-position 420ms var(--ease-out), color 220ms var(--ease-out), --cut 420ms var(--ease-out);
-    &:focus-visible { outline-color: currentColor; outline-offset: -6px; }
+    transition: background-position 420ms var(--ease-out), color 220ms var(--ease-out);
     &:disabled { opacity: 0.6; cursor: progress; }
   }
-  .btn-line { --from: #fff; --to: var(--color-ink); align-items: flex-end; justify-content: flex-end; text-align: right; color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
-  .btn-paper { --from: #fff; --to: var(--color-night); align-items: flex-end; justify-content: flex-end; color: var(--color-ink); }
+  .btn-line { --from: transparent; --to: var(--color-ink); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
+  .btn-paper { --from: #fff; --to: var(--color-night); color: var(--color-ink); }
   .btn-night { --from: var(--color-night); --to: var(--color-ink); }
   @media (hover: hover) and (pointer: fine) {
-    .btn:hover { background-position: 0 100%; --cut: clamp(1.4rem, calc(var(--u) * 0.4), 2.2rem); }
+    .btn:hover { background-position: 0 100%; }
     .btn-line:hover, .btn-paper:hover { color: #fff; }
   }
-
-  /* A faint point at every crossing of the grid. */
-  .joints {
-    background-image: radial-gradient(circle, color-mix(in srgb, var(--color-ink) 30%, transparent) 1px, transparent 1.6px);
-    background-size: var(--u) var(--u);
-    background-position: calc(var(--u) / 2) calc(var(--u) / 2);
-  }
-  .joints-up { background-position: calc(var(--u) / 2) calc(100% + var(--u) / 2); }
-
-  /* The clipped corner. A border cannot follow it, so ::after draws the slanted edge in --edge. */
-  .notch, .btn, .tile {
-    --edge: color-mix(in srgb, var(--color-ink) 50%, transparent);
-    clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
-    &::after {
-      content: '';
-      position: absolute;
-      z-index: 2;
-      top: calc(var(--rim, 0px) * -1);
-      right: calc(var(--rim, 0px) * -1);
-      width: var(--cut);
-      height: var(--cut);
-      pointer-events: none;
-      background: linear-gradient(45deg, transparent calc(50% - 1.5px), var(--edge) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
-    }
-  }
-  .btn { --edge: transparent; }
-  .btn-line { --edge: var(--color-ink); }
-  .notch { position: relative; --rim: 1px; }
-  /* The header hangs from the top of the window, so its tiles are clipped at the bottom. */
-  .notch-left { clip-path: polygon(0 0, 100% 0, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); &::after { inset: auto auto 0 0; } }
-  .notch-right { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%); }
 
   .tile { position: absolute; width: var(--u); height: var(--u); backface-visibility: hidden; }
   .tile-ink { background: var(--color-ink); }
@@ -190,8 +154,10 @@
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
 }
 
-.film { animation: film 46s linear infinite; }
-@keyframes film { to { transform: translateX(-50%); } }
+/* Two printed layers turning against each other: the pattern shimmers where their lines cross. */
+.turn { animation: turn 240s linear infinite; will-change: transform; }
+.turn-back { animation-direction: reverse; animation-duration: 180s; }
+@keyframes turn { to { rotate: 360deg; } }
 
 /* Process: the box around the picked stage, the lines that branch from it, and the words that follow. */
 .pick i { position: absolute; width: 7px; height: 7px; background: var(--color-spark); }

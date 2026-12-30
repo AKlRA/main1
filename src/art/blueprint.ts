@@ -146,7 +146,7 @@ export function blueprint(canvas: HTMLCanvasElement, first: number, reduced: boo
     }
     if (notes < 0.01) return;
     const m = models[to], size = Math.max(11, Math.min(14, W / 42)), far = Math.min(1, Math.min(W, H * 1.35) / 560);
-    ctx.font = `500 ${size}px 'Host Grotesk Variable', sans-serif`; ctx.textBaseline = 'middle'; ctx.lineWidth = 1;
+    ctx.font = `500 ${size}px 'Special Gothic Variable', sans-serif`; ctx.textBaseline = 'middle'; ctx.lineWidth = 1;
     const label = (s: string, x: number, y0: number, a: number, align: CanvasTextAlign) => {
       ctx.textAlign = align; ctx.globalAlpha = a;
       const w = ctx.measureText(s).width; ctx.fillStyle = sheet(0.86); ctx.fillRect(align === 'left' ? x - 3 : align === 'right' ? x - w - 3 : x - w / 2 - 3, y0 - size * 0.7, w + 6, size * 1.4);

@@ -1,4 +1,4 @@
-import type { Project, ProcessStep, TeamMember, PricingPlan, Testimonial } from '../types';
+import type { Project, ProcessStep, TeamMember, Testimonial } from '../types';
 
 // Full-page screenshots are resized and re-encoded at build time (originals are up to 12 MB),
 // each with a 560w / 1100w srcset so phones never download the desktop size.
@@ -244,7 +244,7 @@ export const processSteps: ProcessStep[] = [
   { id: 'discover', title: 'Discover', desc: 'We learn your goals, your customers and your technical limits, then agree the scope, the price and a plan in writing.', parts: ['Goals and users', 'Competitor review', 'Technical limits', 'Site map', 'Fixed scope'], seen: 2 },
   { id: 'design', title: 'Design', desc: 'Wireframes first, then a prototype you can click through. Nothing goes to production code until you are happy with it.', parts: ['Wireframes', 'Interface design', 'Type and colour', 'Motion', 'Clickable prototype'], seen: 1 },
   { id: 'engineer', title: 'Engineer', desc: 'Clean, modular code in React and Node.js, AI where it saves real work, and hosting that suits your traffic.', parts: ['Frontend', 'Backend and data', 'AI and automation', 'Integrations', 'Testing', 'Cloud hosting'], seen: 6 },
-  { id: 'launch', title: 'Launch', desc: 'Released without downtime, secured and set up for search. Then we stay: every plan includes three years of maintenance.', parts: ['Release', 'Search setup', 'Security', 'Speed tuning', 'Three years of care'], seen: 16 },
+  { id: 'launch', title: 'Launch', desc: 'Released without downtime, secured and set up for search. Then we stay: every project includes three years of maintenance.', parts: ['Release', 'Search setup', 'Security', 'Speed tuning', 'Three years of care'], seen: 16 },
 ];
 
 export const team: TeamMember[] = [
@@ -252,33 +252,6 @@ export const team: TeamMember[] = [
   { id: 2, name: 'Abhinav', role: 'Software Engineer', github: 'https://github.com/abhinavrbharadwaj7', linkedin: 'https://www.linkedin.com/in/abhinavrbharadwaj/', image: abhinav },
   { id: 3, name: 'Adnaan', role: 'Full Stack Developer', github: 'https://github.com/Khan012003', linkedin: 'https://www.linkedin.com/in/adnaan-khan-153042319/', image: adnaan },
   { id: 4, name: 'Bhuvan', role: 'Full Stack Developer', github: 'https://github.com/AKlRA', linkedin: 'https://www.linkedin.com/in/bhuvan-mh-0144492a8/', image: bhuvan },
-];
-
-export const pricingPlans: PricingPlan[] = [
-  {
-    id: 'landing',
-    name: 'Landing page',
-    price: '₹20,000 - ₹25,000',
-    originalPrice: '₹30,000',
-    description: "A single page that explains your offer and collects enquiries around the clock.",
-    features: ['Custom interface design', 'Works on every screen size', 'Search engine setup', 'Contact form', 'Fast loading', '3 years of free maintenance']
-  },
-  {
-    id: 'custom',
-    name: 'Custom website',
-    price: '₹45,000 - ₹50,000',
-    originalPrice: '₹60,000',
-    description: "A full site designed from scratch for your brand, with a CMS your team can edit.",
-    features: ['Fully custom design', 'CMS integration', 'Custom animation', 'Up to 12 pages', 'Ready for e-commerce', '3 years of free maintenance'],
-    recommended: true
-  },
-  {
-    id: 'software',
-    name: 'Internal software and CRM',
-    price: 'Custom',
-    description: "A system built around how your team works, replacing spreadsheets and manual steps.",
-    features: ['Workflow automation', 'Secure data storage', 'Role-based access', 'Third-party integrations', 'Scalable cloud hosting', '3 years of free maintenance']
-  }
 ];
 
 export const testimonials: Testimonial[] = [

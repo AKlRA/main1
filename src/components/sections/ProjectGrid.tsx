@@ -8,7 +8,7 @@ export default function ProjectGrid({ items }: { items: Project[] }) {
       {items.map((p) => (
         <li key={p.id}>
           <a href={p.link} target="_blank" rel="noopener noreferrer" className="group block">
-            <span className="notch block aspect-[16/10] overflow-hidden border border-rule bg-wash [--edge:var(--color-rule)] transition-[--cut] duration-500 ease-(--ease-out) group-hover:[--cut:calc(var(--u)*0.6)]">
+            <span className="block aspect-[16/10] overflow-hidden border border-rule bg-wash duration-500 ease-(--ease-out) ">
               {/* Pointing at a cover scrolls the full page past, like browsing the site. */}
               <img
                 src={p.image}
@@ -21,7 +21,7 @@ export default function ProjectGrid({ items }: { items: Project[] }) {
             </span>
             <span className="mt-4 flex items-start justify-between gap-4">
               <span>
-                <span className="block text-head font-normal tracking-[-0.025em] group-hover:text-ink">{p.title}</span>
+                <span className="block narrow text-head group-hover:text-ink">{p.title}</span>
                 <span className="mt-0.5 block text-soft">{displayUrl(p.link)}</span>
               </span>
               <ArrowUpRight size={24} className="mt-1 shrink-0 text-ink transition-transform duration-300 ease-(--ease-out) group-hover:-translate-y-1 group-hover:translate-x-1" />

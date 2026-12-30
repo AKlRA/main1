@@ -30,7 +30,7 @@ function Field({ cells, className }: { cells: Cell[]; className: string }) {
     const tiles = Array.from(el.children) as HTMLElement[];
     const faces = cells.map((c) => c[2]);
     tiles.forEach((t, i) => put(t, faces[i]));
-    if (reduced) return;
+    if (reduced || !cells.length) return;
     const busy = new Set<number>();
     const turn = (i: number) => {
       const [, , home, w, h] = cells[i];
@@ -38,7 +38,7 @@ function Field({ cells, className }: { cells: Cell[]; className: string }) {
       busy.add(i);
       const now = faces[i];
       const next: Face = typeof now === 'number' ? (Math.random() < 0.7 ? (now + 1 + Math.floor(Math.random() * (ART - 1))) % ART : 'line') : typeof home === 'number' ? home : now === home ? Math.floor(Math.random() * ART) : home;
-      // Folds along the line that runs through its clipped corner, so the outline holds all the way over.
+      // Folds from corner to corner.
       const lean = '1, -1';
       tiles[i].animate([{ transform: `perspective(700px) rotate3d(${lean}, 0, 0deg)` }, { transform: `perspective(700px) rotate3d(${lean}, 0, 90deg)` }], { duration: 260, easing: 'cubic-bezier(.5,0,.9,.6)' }).finished.then(() => {
         faces[i] = next;
@@ -49,7 +49,7 @@ function Field({ cells, className }: { cells: Cell[]; className: string }) {
     let timer = 0;
     let laid = false;
     const loop = () => { turn(Math.floor(Math.random() * cells.length)); timer = window.setTimeout(loop, 700 + Math.random() * 1100); };
-    // Not quite 0: Chrome keeps the wrong clip for a tile that starts with no size at all.
+    // Not quite 0: some browsers keep a stale picture of a tile that starts with no size at all.
     tiles.forEach((t) => { t.style.scale = '0.01'; });
     const io = new IntersectionObserver(([e]) => {
       window.clearTimeout(timer);

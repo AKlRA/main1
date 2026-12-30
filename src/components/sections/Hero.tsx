@@ -3,15 +3,13 @@ import { gsap, SplitText, useGSAP } from '../../motion/gsap';
 import { openQuote } from '../../data/contact';
 import TransitionLink from '../chrome/TransitionLink';
 import Bend from '../ui/Bend';
+import Rosette from '../ui/Rosette';
 import Tiles, { type Cell } from '../ui/Tiles';
 
-const BEHIND: Cell[] = [[1, 0, 1], [0, 1, 5], [-11, -1, 13], [-13, -2, 'line'], [-14, -1, 'line'], [-2, -8, 'line'], [-3, -9, 'line'], [-9, -8, 'line']];
-const FRONT: Cell[] = [
-  [-1, -7, 'ink'], [-5, -4, 3], [-7, -3, 'line'], [-8, -2, 9], [-3, -3, 'line'], [-1, -4, 6], [-2, -5, 'line'],
-  [-7, -1, 1], [-6, -1, 16], [-5, -2, 'line'], [-4, -1, 4], [-3, -2, 'ink'], [-2, -1, 13], [-1, -2, 'line'], [-1, -1, 7], [-6, -2, 17], [-9, -1, 'ink'], [-3, -1, 15],
-];
-const S_BEHIND: Cell[] = [[0, -6, 1], [1, -5, 'line']];
-const S_FRONT: Cell[] = [[-1, -1, 13], [-2, -1, 'ink'], [-3, -2, 3], [-1, -3, 'line'], [-4, -1, 6], [-5, -2, 'line'], [-2, -2, 'line'], [-6, -1, 9]];
+const BEHIND: Cell[] = [[0, 1, 5], [1, 2, 'line'], [0, 3, 'ink'], [-1, 0, 13], [-2, 1, 'line'], [4, 0, 9], [-1, 3, 'line']];
+const FRONT: Cell[] = [[-1, -1, 7], [-2, -1, 'ink'], [-1, -3, 6], [-3, -2, 3], [-2, -2, 'line'], [-6, -1, 16], [-4, -1, 'line'], [-1, -5, 'ink'], [-8, -1, 1]];
+const S_BEHIND: Cell[] = [[0, 0, 5], [1, 1, 'line'], [7, 0, 'ink'], [0, 3, 13]];
+const S_FRONT: Cell[] = [[-1, -1, 7], [-1, -2, 'ink'], [-1, -4, 3], [-1, -5, 'line']];
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -26,20 +24,24 @@ export default function Hero() {
   }, { scope: root });
 
   return (
-    <section ref={root} className="joints joints-up relative overflow-clip lg:h-[max(100svh,calc(var(--u)*9.4))]">
-      <Tiles cells={BEHIND} small={S_BEHIND} />
-      <div className="relative z-20 px-(--gutter) pt-[calc(var(--nav)+var(--u))] lg:w-[calc(var(--u)*10.5)] lg:pl-[calc(var(--u)*2)] lg:pr-0 lg:pt-[max(calc(var(--u)*2),calc(50svh-var(--u)*3.4))]">
-        <h1 className="hero-title max-w-[15ch] text-display">Websites, software and AI, engineered to earn their keep.</h1>
-        <p className="hero-rest mt-6 max-w-[min(38ch,80vw)] lg:max-w-[min(38ch,calc(var(--u)*6.4))] text-lead text-soft">Axoraa is a small team of engineers in Bengaluru. We design and build the websites, apps and AI tools that businesses run on.</p>
-        <div className="hero-rest mt-8 flex">
-          <TransitionLink to="/work" className="btn">See the work</TransitionLink>
-          <button type="button" onClick={openQuote} className="btn btn-line">Get a quote</button>
+    <section ref={root} className="relative flex h-[max(100svh,42rem)] flex-col overflow-clip pt-(--nav) lg:h-[max(100svh,38rem)] flat:h-[max(100svh,20rem)]">
+      <div className="absolute inset-x-0 bottom-0 top-(--nav)">
+        <Rosette className="absolute right-[-42%] top-[-14%] w-[152%] above:lg:w-[120%] beside:right-[-7%] beside:top-1/2 beside:w-[max(62vw,100svh)] beside:-translate-y-[58%]" />
+        <Tiles cells={BEHIND} small={S_BEHIND} />
+        {/* Life size and more: he is cropped by the page and stands behind the words, like the portrait on a note. */}
+        <div className="absolute aspect-[850/600] above:right-[-14%] above:top-[3%] above:w-[max(140%,76svh)] beside:bottom-0 beside:right-[-2%] beside:h-[94%]">
+          <Bend figure="apollo" label="Engraving of a classical statue whose outstretched arm points to your cursor" className="absolute inset-0 size-full" />
+        </div>
+        <Tiles cells={FRONT} small={S_FRONT} />
+      </div>
+      <div className="relative mt-auto w-[calc(var(--u)*7)] border-r border-t border-ink bg-paper px-(--gutter) pb-7 pt-6 lg:w-[calc(var(--u)*9.4)] lg:pb-(--u) lg:pt-[calc(var(--u)*0.7)] flat:w-[34rem] flat:pb-5">
+        <h1 className="hero-title text-display">Websites, software and AI, engineered to earn their keep.</h1>
+        <p className="hero-rest mt-4 max-w-[46ch] flat:hidden text-soft lg:mt-6 lg:text-lead">Axoraa is a small team of engineers in Bengaluru. We design and build the websites, apps and AI tools that businesses run on.</p>
+        <div className="hero-rest mt-6 flex gap-2 lg:mt-8">
+          <TransitionLink to="/work" className="btn max-lg:px-4">See the work</TransitionLink>
+          <button type="button" onClick={openQuote} className="btn btn-line max-lg:px-3.5">Get a free quote</button>
         </div>
       </div>
-      <div className="relative z-10 mt-8 aspect-[850/600] w-full lg:absolute lg:bottom-0 lg:right-0 lg:mt-0 lg:w-[calc(var(--u)*11)]">
-        <Bend figure="apollo" label="Engraving of a classical statue whose outstretched arm points to your cursor" className="absolute inset-0 size-full" />
-      </div>
-      <Tiles cells={FRONT} small={S_FRONT} className="z-10" />
     </section>
   );
 }

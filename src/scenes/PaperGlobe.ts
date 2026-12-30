@@ -29,7 +29,7 @@ void main(){
   f=mat2(cos(rz),sin(rz),-sin(rz),cos(rz))*f;
   vec2 p=c+f;
   vFace=step(0.,ct);vTurn=abs(ct);
-  // In the air each piece has a clipped corner; at rest it closes up to a full square, so neither picture has gaps.
+  // Edges only show while a piece is in the air, so neither picture has seams.
   vAir=max(smoothstep(.0,.3,arc),smoothstep(.12,.5,near));vCorner=aCorner;
   vHome=aHome+(aCorner-.5)*(uS+.6);
   // Seen from behind, the back of the sheet runs the other way.
@@ -44,10 +44,10 @@ uniform sampler2D uLand,uText;uniform float uR,uSpin,uTilt,uForm,uS,uIn,uPx;
 const vec3 INK=${GL.ink},PAPER=vec3(1.),PALE=${GL.pale},WASH=${GL.wash},BG=${GL.sheet};
 // One engraved line of a set: t is how thick, 0 to 1.
 float rule(float v,float t){float w=max(fwidth(v),1e-4);float d=abs(fract(v)-.5);float k=smoothstep(t*.5+w*.6,t*.5-w*.6,d);return mix(k,t,smoothstep(.35,.9,w));}
-// Distance to the edge of a square with its top right corner clipped by c, in px.
-float tile(vec2 q,float c){vec2 d=.5-abs(q-.5);return min(min(d.x,d.y),(1.-c-q.x+q.y)*.7071)*uS;}
+// Distance to the edge of a square, in px.
+float tile(vec2 q){vec2 d=.5-abs(q-.5);return min(d.x,d.y)*uS;}
 void main(){
-  float e=tile(vCorner,.3*vAir);
+  float e=tile(vCorner);
   float shape=mix(1.,smoothstep(0.,1./uPx,e),step(.01,vAir));
   if(shape<=0.)discard;
   if(vFace<.5){
@@ -96,10 +96,10 @@ export interface PaperGlobe {
   dispose: () => void;
 }
 export interface Stage {
-  /** Top of the shell and the ground, in px, for the current size. */
+  /** Centre, radius and foot of the globe, and the room for the headline, in px, for the current size. */
   layout: (w: number, h: number) => { x: number; top: number; r: number; textY: number; textH: number };
   lines: { wide: string[]; narrow: string[] };
-  /** Called every frame with eased progress. dip is how far the globe should sink with the shell. */
+  /** Called every frame with eased progress. dip is how far the globe should sink. */
   onFrame: (p: number, dt: number) => { dy: number };
   marker: HTMLElement;
 }
@@ -108,7 +108,7 @@ export interface Stage {
 export async function paperGlobe(canvas: HTMLCanvasElement, stage: Stage): Promise<PaperGlobe> {
   const land = new Image();
   land.src = '/art/land.webp';
-  await Promise.all([land.decode(), document.fonts.load("500 100px 'Host Grotesk Variable'")]);
+  await Promise.all([land.decode(), document.fonts.load("500 100px 'Special Gothic Variable'")]);
   const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true });
   if (!gl) throw new Error('webgl2');
   const prog = gl.createProgram()!;
@@ -149,7 +149,7 @@ export async function paperGlobe(canvas: HTMLCanvasElement, stage: Stage): Promi
     const ctx = c.getContext('2d', { willReadFrequently: true })!;
     ctx.scale(dpr, dpr);
     const rows = W < 720 ? stage.lines.narrow : stage.lines.wide;
-    const font = (s: number) => { ctx.font = `500 ${s}px 'Host Grotesk Variable'`; ctx.letterSpacing = `${-0.035 * s}px`; };
+    const font = (s: number) => { ctx.font = `500 ${s}px 'Special Gothic Variable'`; if ('fontStretch' in ctx) ctx.fontStretch = 'semi-condensed'; ctx.letterSpacing = `${-0.015 * s}px`; };
     font(100);
     const widest = Math.max(...rows.map((l) => ctx.measureText(l).width));
     const size = Math.min(((W * 0.9) / widest) * 100, L.textH / rows.length);

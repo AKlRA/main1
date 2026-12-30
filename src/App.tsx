@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react';
-import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { ScrollTrigger } from './motion/gsap';
@@ -11,10 +11,10 @@ import Home from './pages/Home';
 
 const loadWork = () => import('./pages/WorkPage');
 const loadTeam = () => import('./pages/TeamPage');
-const loadPricing = () => import('./pages/PricingPage');
+const loadQuote = () => import('./pages/QuotePage');
 const WorkPage = lazy(loadWork);
 const TeamPage = lazy(loadTeam);
-const PricingPage = lazy(loadPricing);
+const QuotePage = lazy(loadQuote);
 
 export default function App() {
   const { pathname, hash } = useLocation();
@@ -39,7 +39,7 @@ export default function App() {
   // Fetch the other pages while idle so the transition never waits on the network.
   useEffect(() => {
     const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500));
-    const id = idle(() => { void loadWork(); void loadTeam(); void loadPricing(); });
+    const id = idle(() => { void loadWork(); void loadTeam(); void loadQuote(); });
     return () => (window.cancelIdleCallback ?? window.clearTimeout)(id);
   }, []);
 
@@ -64,7 +64,9 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/work" element={<WorkPage />} />
             <Route path="/team" element={<TeamPage />} />
-            <Route path="/pricing" element={<PricingPage />} />
+            <Route path="/quote" element={<QuotePage />} />
+            {/* Old address, still linked from elsewhere. */}
+            <Route path="/pricing" element={<Navigate to="/quote" replace />} />
           </Routes>
         </Suspense>
       </main>

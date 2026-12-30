@@ -110,7 +110,7 @@ export default function Process() {
   );
 
   return (
-    <section ref={root} id="process" className="joints relative overflow-clip px-(--gutter) py-[calc(var(--u)*1.5)] max-lg:pt-[calc(var(--nav)+var(--u)/2)]">
+    <section ref={root} id="process" className="relative overflow-clip px-(--gutter) py-[calc(var(--u)*1.5)] max-lg:pt-[calc(var(--nav)+var(--u)/2)]">
       <Tiles cells={WIDE} small={SMALL} />
       <h2 className="relative max-w-[16ch] text-display lg:ml-(--u)">How an idea becomes a product</h2>
       <div className="relative lg:ml-(--u) lg:mt-(--u) lg:grid lg:min-h-[calc(var(--u)*8.4)] lg:grid-cols-[calc(var(--u)*9)_1fr]">

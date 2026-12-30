@@ -18,7 +18,7 @@ const scale = (w: number) => w < 1024 ? Math.max(0.2, w * 0.00044) : Math.min(0.
 export default function Services() {
   const [fixed, setFixed] = useState(0);
   return (
-    <section id="services" className="joints relative overflow-clip lg:min-h-[calc(var(--u)*11.25)]">
+    <section id="services" className="relative overflow-clip lg:min-h-[calc(var(--u)*11.25)]">
       <Tiles cells={WIDE} small={SMALL} />
       <Crawl creature="bug" onFix={() => setFixed((n) => n + 1)} scale={scale} home={[0.62, 0.42]} walk={[[0.62, 0.42], [0.5, 0.5], [0.76, 0.36], [0.58, 0.34]]} className="z-10 max-lg:bottom-auto max-lg:top-[calc(var(--u)*5)] max-lg:h-[calc(var(--u)*7)]" />
       <div className="pointer-events-none relative z-20 flex flex-col px-(--gutter) pt-[calc(var(--nav)+var(--u)/2)] lg:min-h-[calc(var(--u)*11.25)] lg:justify-between lg:pb-[calc(var(--u)*0.75)] lg:pt-[calc(var(--u)*1.2)]">
@@ -28,7 +28,7 @@ export default function Services() {
         </div>
         <ul className="pointer-events-auto mt-[calc(var(--u)*7)] grid gap-3 max-lg:pb-(--u) sm:grid-cols-2 lg:mt-[calc(var(--u)*3)] lg:grid-cols-4">
           {SERVICES.map((s) => (
-            <li key={s.name} className="group notch flex min-h-[min(calc(var(--u)*3.5),18rem)] flex-col justify-between gap-8 border border-ink/50 bg-paper p-4 transition-colors duration-300 hover:bg-ink hover:text-white lg:px-6 lg:py-7">
+            <li key={s.name} className="group flex min-h-[min(calc(var(--u)*3.5),18rem)] flex-col justify-between gap-8 border border-ink/50 bg-paper p-4 transition-colors duration-300 hover:bg-ink hover:text-white lg:px-6 lg:py-7">
               <h3 className="max-w-[12ch] text-head leading-[1.15]">{s.name}</h3>
               <p className="text-soft transition-colors duration-300 group-hover:text-white">{s.text}</p>
             </li>

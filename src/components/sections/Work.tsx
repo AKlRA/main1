@@ -100,21 +100,21 @@ export default function Work() {
 
   return (
     <section ref={root} id="work" data-surface="ink" className="relative bg-ink text-white" style={{ height: `${STOPS * 72}vh` }}>
-      <div ref={stage} className="sticky top-0 h-[100svh] overflow-clip [background-image:radial-gradient(circle,rgb(255_255_255/.34)_1px,transparent_1.6px)] [background-position:calc(var(--u)/2)_calc(var(--u)/2)] bg-size-[var(--u)_var(--u)]">
+      <div ref={stage} className="sticky top-0 h-[100svh] overflow-clip">
         <ol ref={track} className="absolute inset-0">
           <li className="absolute flex h-(--h) items-center"><h2 className="text-[clamp(2.9rem,6vw,7.4rem)] leading-[0.98]">Work worth pointing at</h2></li>
           {picks.map((p, i) => (
             <li key={p.id} className="invisible absolute will-change-transform">
               <a href={p.link} target="_blank" rel="noopener noreferrer" onFocus={() => bring(i + 1)} className="group relative block">
-                <span className="relative block h-(--h) [--cut:calc(var(--h)*0.13)]">
-                  <span className="absolute inset-0 translate-x-3.5 translate-y-4.5 bg-night/35 [clip-path:polygon(0_0,calc(100%-var(--cut))_0,100%_var(--cut),100%_100%,0_100%)]" />
-                  <span className="notch block size-full overflow-hidden border-2 border-white bg-white [--edge:#fff] [--rim:2px]">
+                <span className="relative block h-(--h) ">
+                  <span className="absolute inset-0 translate-x-3.5 translate-y-4.5 bg-night/35" />
+                  <span className="block size-full overflow-hidden border-2 border-white bg-white ">
                     <img src={p.cover} alt="" loading="lazy" className="size-full object-cover object-top transition-transform duration-1000 ease-(--ease-out) group-hover:scale-[1.04]" />
                   </span>
                 </span>
                 <span className="mt-6 flex items-start justify-between gap-6 above:absolute above:inset-x-0 above:bottom-full above:mb-5 above:mt-0 beside:pl-[22%]">
                   <span>
-                    <span className="block text-[clamp(1.9rem,3.2vw,3.8rem)] leading-none tracking-[-0.035em]">{p.title}</span>
+                    <span className="narrow block text-[clamp(1.9rem,3.2vw,3.8rem)] leading-none">{p.title}</span>
                     <span className="mt-2 block">{p.category}, {displayUrl(p.link)}</span>
                   </span>
                   <ArrowUpRight size={34} className="mt-1 shrink-0 transition-transform duration-500 ease-(--ease-out) group-hover:-translate-y-1 group-hover:translate-x-1" />
@@ -123,7 +123,7 @@ export default function Work() {
             </li>
           ))}
           <li className="invisible absolute flex h-(--h) flex-col items-start justify-center gap-8">
-            <p className="text-display">{projects.length - picks.length} more where those came from</p>
+            <p className="narrow text-display">{projects.length - picks.length} more where those came from</p>
             <TransitionLink to="/work" onFocus={() => bring(STOPS - 1)} className="btn btn-paper">See all {projects.length} projects</TransitionLink>
           </li>
         </ol>

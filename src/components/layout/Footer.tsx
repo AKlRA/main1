@@ -12,18 +12,18 @@ const WIDE: Cell[] = [
 ];
 const SMALL: Cell[] = [[0, 0, 9], [1, 0, 'ink'], [6, 0, 5], [0, -2, 'line'], [7, -1, 'ink'], [6, -2, 6]];
 const PAGES = [
-  { label: 'Work', to: '/work' }, { label: 'Services', to: '/#services' }, { label: 'Process', to: '/#process' }, { label: 'Team', to: '/team' }, { label: 'Pricing', to: '/pricing' },
+  { label: 'Work', to: '/work' }, { label: 'Services', to: '/#services' }, { label: 'Process', to: '/#process' }, { label: 'Team', to: '/team' }, { label: 'Free quote', to: '/quote' },
 ];
 
 export default function Footer() {
   const { scrollTo } = useScrollApi();
   return (
     <footer id="contact" className="relative overflow-clip">
-      <section className="joints relative lg:h-[calc(var(--u)*10)]">
+      <section className="relative lg:h-[calc(var(--u)*10)]">
         <Tiles cells={WIDE} small={SMALL} />
         <div className="relative z-10 pt-[calc(var(--nav)+var(--u)/2)] lg:static lg:pt-0">
           {/* The headline sits on a stepped block of tiles, which the iron hand reaches for. */}
-          <div data-surface="ink" className="notch bg-ink text-white [--cut:calc(var(--u)*0.5)] max-lg:mx-(--gutter) lg:absolute lg:left-[calc(var(--u)*10)] lg:top-[calc(var(--u)*2)] lg:h-[calc(var(--u)*4)] lg:w-[calc(var(--u)*8)]">
+          <div data-surface="ink" className="bg-ink text-white max-lg:mx-(--gutter) lg:absolute lg:left-[calc(var(--u)*10)] lg:top-[calc(var(--u)*2)] lg:h-[calc(var(--u)*4)] lg:w-[calc(var(--u)*8)]">
             <div className="flex h-full flex-col justify-center gap-[clamp(0.75rem,1.4vw,1.75rem)] p-6 text-right lg:px-(--u) lg:py-4">
               <h2 className="text-display">Put your idea <br className="max-lg:hidden" /><span className="font-semibold">in good hands</span></h2>
               <p className="ml-auto max-w-[36ch] text-lead">Tell us what you want to build. An engineer reads every request and replies within one working day.</p>
