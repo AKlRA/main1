@@ -34,14 +34,14 @@ export default function Navbar() {
   return (
     <>
       <header className="pointer-events-none fixed inset-x-0 top-0 flex items-start justify-between" style={{ zIndex: 'calc(var(--z-menu) + 1)' }}>
-        <TransitionLink to="/" onClick={close} aria-label="Axoraa, home" className="pointer-events-auto grid size-(--nav) place-items-center rounded-[0_0_38%_0] bg-ink text-white outline-offset-[-6px] transition-colors duration-300 hover:bg-night">
+        <TransitionLink to="/" onClick={close} aria-label="Axoraa, home" className="pointer-events-auto grid size-(--nav) place-items-center notch notch-right bg-ink [--edge:transparent] [--focus:#fff] text-white outline-offset-[-6px] transition-colors duration-300 hover:bg-night">
           <Mark className="size-[46%]" />
         </TransitionLink>
         <nav aria-label="Primary" className="pointer-events-auto flex">
-          <button ref={toggle} type="button" onClick={() => setOpenOn(open ? null : pathname)} aria-expanded={open} aria-controls="menu" className="btn btn-night h-(--nav) min-h-0 min-w-28 outline-offset-[-6px] lg:min-w-[calc(var(--u)*2)]">
+          <button ref={toggle} type="button" onClick={() => setOpenOn(open ? null : pathname)} aria-expanded={open} aria-controls="menu" className="btn btn-night notch-left h-(--nav) min-h-0 min-w-28 outline-offset-[-6px] lg:min-w-[calc(var(--u)*2)]">
             {open ? 'Close' : 'Menu'}
           </button>
-          <button type="button" onClick={() => { close(); openQuote(); }} className="btn btn-line h-(--nav) min-h-0 min-w-28 outline-offset-[-6px] lg:min-w-[calc(var(--u)*2)]">Get a quote</button>
+          <button type="button" onClick={() => { close(); openQuote(); }} className="btn btn-line notch-left h-(--nav) min-h-0 min-w-28 outline-offset-[-6px] lg:min-w-[calc(var(--u)*2)]">Get a quote</button>
         </nav>
       </header>
 
@@ -76,7 +76,7 @@ export default function Navbar() {
                 <div className={`film flex w-max ${open ? '' : '[animation-play-state:paused]'}`}>
                   {[...FILM, ...FILM].map((p, i) => (
                     <figure key={i} className="w-[calc(var(--u)*4)] shrink-0">
-                      <img src={p.cover} alt="" loading="lazy" className="leaf aspect-square w-full object-cover object-top grayscale" />
+                      <img src={p.cover} alt="" loading="lazy" className="aspect-square w-full object-cover object-top grayscale" />
                       <figcaption className="border-l border-white/30 px-2 pt-2 text-sm text-white/75">{p.title}</figcaption>
                     </figure>
                   ))}

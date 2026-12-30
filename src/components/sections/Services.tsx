@@ -28,7 +28,7 @@ export default function Services() {
         </div>
         <ul className="pointer-events-auto mt-[calc(var(--u)*7)] grid gap-3 max-lg:pb-(--u) sm:grid-cols-2 lg:mt-[calc(var(--u)*3)] lg:grid-cols-4">
           {SERVICES.map((s) => (
-            <li key={s.name} className="group leaf even:leaf-alt relative flex min-h-[min(calc(var(--u)*3.5),18rem)] flex-col justify-between gap-8 border border-ink/50 bg-paper p-4 transition-colors duration-300 hover:bg-ink hover:text-white lg:px-6 lg:py-7">
+            <li key={s.name} className="group notch flex min-h-[min(calc(var(--u)*3.5),18rem)] flex-col justify-between gap-8 border border-ink/50 bg-paper p-4 transition-colors duration-300 hover:bg-ink hover:text-white lg:px-6 lg:py-7">
               <h3 className="max-w-[12ch] text-head leading-[1.15]">{s.name}</h3>
               <p className="text-soft transition-colors duration-300 group-hover:text-white">{s.text}</p>
             </li>

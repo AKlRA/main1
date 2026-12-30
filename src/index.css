@@ -5,19 +5,20 @@
 @custom-variant beside (@media (min-aspect-ratio: 9/10));
 @custom-variant above (@media (max-aspect-ratio: 9/10));
 
-/* One ink on white paper. Everything is a tint or a shade of the same blue. */
+/* One green ink, as on a banknote. Everything is a tint or a shade of it. Spark is only for faults and for whatever is picked right now. The drawings take theirs from src/art/palette.ts. */
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
-  --color-paper: #f4f6fb;
-  --color-ink: #1f3fee;
-  --color-night: #0a0c14;
-  --color-deep: #1226a8;
-  --color-text: #0b0e1a;
-  --color-soft: #454c66;
-  --color-wash: #eaf0ff;
-  --color-tint: #c8d7ff;
-  --color-rule: #cdd8f8;
+  --color-paper: #f1f5ef;
+  --color-ink: #0b5d3b;
+  --color-night: #0a1410;
+  --color-deep: #063c26;
+  --color-text: #0b1511;
+  --color-soft: #47564d;
+  --color-wash: #e3eee5;
+  --color-tint: #bcd6c5;
+  --color-rule: #c6d8cb;
+  --color-spark: #ff5a3c;
 
   --font-sans: 'Host Grotesk Variable', system-ui, sans-serif;
 
@@ -34,14 +35,17 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
+/* Registered so that the clipped corner can grow and shrink. */
+@property --cut { syntax: '<length>'; inherits: true; initial-value: 0px; }
+
 :root {
   --z-chrome: 40;
   --z-menu: 60;
   --z-modal: 70;
   --z-curtain: 80;
   --z-skip: 100;
-  /* The page is laid on a grid: 20 across, or 8 on a phone. Everything on it has the same shape, a leaf: two opposite corners rounded, two sharp. */
-  --leaf: calc(var(--u) * 0.62);
+  /* The page is laid on a grid: 20 across, or 8 on a phone. Everything on it has the same shape: a square tile with one corner clipped, like a punched card. */
+  --cut: calc(var(--u) * 0.24);
   --u: 5vw;
   --gutter: var(--u);
   --nav: max(var(--u), 3.75rem);
@@ -100,12 +104,12 @@
   /* Room for descenders inside the line masks. */
   .hero-title > div { padding-bottom: 0.14em; margin-bottom: -0.14em; }
 
-  /* Buttons are leaves too: the filled one is labelled top left, the outlined one bottom right. They lean opposite ways, so a pair reads as one shape. */
+  /* Buttons are tiles too: the filled one is labelled top left, the outlined one bottom right. */
   .btn {
     --from: var(--color-ink);
     --to: var(--color-night);
     position: relative;
-    border-radius: 0 clamp(1.4rem, calc(var(--u) * 0.42), 2.4rem);
+    --cut: clamp(0.8rem, calc(var(--u) * 0.2), 1.15rem);
     display: inline-flex;
     align-items: flex-start;
     justify-content: flex-start;
@@ -117,35 +121,55 @@
     text-align: left;
     color: #fff;
     background: linear-gradient(0deg, var(--to) 50%, var(--from) 50%) 0 0 / 100% 201% no-repeat;
-    transition: background-position 420ms var(--ease-out), color 220ms var(--ease-out);
+    transition: background-position 420ms var(--ease-out), color 220ms var(--ease-out), --cut 420ms var(--ease-out);
+    &:focus-visible { outline-color: currentColor; outline-offset: -6px; }
     &:disabled { opacity: 0.6; cursor: progress; }
   }
-  .btn-line { border-radius: clamp(1.4rem, calc(var(--u) * 0.42), 2.4rem) 0; --from: #fff; --to: var(--color-ink); align-items: flex-end; justify-content: flex-end; text-align: right; color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
+  .btn-line { --from: #fff; --to: var(--color-ink); align-items: flex-end; justify-content: flex-end; text-align: right; color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
   .btn-paper { --from: #fff; --to: var(--color-night); align-items: flex-end; justify-content: flex-end; color: var(--color-ink); }
   .btn-night { --from: var(--color-night); --to: var(--color-ink); }
   @media (hover: hover) and (pointer: fine) {
-    .btn:hover { background-position: 0 100%; }
+    .btn:hover { background-position: 0 100%; --cut: clamp(1.4rem, calc(var(--u) * 0.4), 2.2rem); }
     .btn-line:hover, .btn-paper:hover { color: #fff; }
   }
 
   /* A faint point at every crossing of the grid. */
   .joints {
-    background-image: radial-gradient(circle, rgb(31 63 238 / 0.3) 1px, transparent 1.6px);
+    background-image: radial-gradient(circle, color-mix(in srgb, var(--color-ink) 30%, transparent) 1px, transparent 1.6px);
     background-size: var(--u) var(--u);
     background-position: calc(var(--u) / 2) calc(var(--u) / 2);
   }
   .joints-up { background-position: calc(var(--u) / 2) calc(100% + var(--u) / 2); }
 
-  .leaf { border-radius: 0 var(--leaf); }
-  .leaf-alt { border-radius: var(--leaf) 0; }
+  /* The clipped corner. A border cannot follow it, so ::after draws the slanted edge in --edge. */
+  .notch, .btn, .tile {
+    --edge: color-mix(in srgb, var(--color-ink) 50%, transparent);
+    clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+    &::after {
+      content: '';
+      position: absolute;
+      z-index: 2;
+      top: calc(var(--rim, 0px) * -1);
+      right: calc(var(--rim, 0px) * -1);
+      width: var(--cut);
+      height: var(--cut);
+      pointer-events: none;
+      background: linear-gradient(45deg, transparent calc(50% - 1.5px), var(--edge) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+    }
+  }
+  .btn { --edge: transparent; }
+  .btn-line { --edge: var(--color-ink); }
+  .notch { position: relative; --rim: 1px; }
+  /* The header hangs from the top of the window, so its tiles are clipped at the bottom. */
+  .notch-left { clip-path: polygon(0 0, 100% 0, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); &::after { inset: auto auto 0 0; } }
+  .notch-right { clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%); }
 
-  .tile { position: absolute; width: var(--u); height: var(--u); backface-visibility: hidden; border-radius: 0 var(--leaf); }
-  .tile:nth-child(even) { border-radius: var(--leaf) 0; }
+  .tile { position: absolute; width: var(--u); height: var(--u); backface-visibility: hidden; }
   .tile-ink { background: var(--color-ink); }
   .tile-night { background: var(--color-night); }
-  .tile-line { background: var(--color-paper); box-shadow: inset 0 0 0 1px rgb(31 63 238 / 0.55); }
-  .tile-hatch { box-shadow: inset 0 0 0 1px rgb(31 63 238 / 0.55); background: repeating-linear-gradient(135deg, rgb(31 63 238 / 0.35) 0 1px, transparent 1px 7px) var(--color-paper); }
-  .tile-art { background: url('/art/tiles.webp') 0 0 / 600% 300%; box-shadow: inset 0 0 0 1px rgb(31 63 238 / 0.4); }
+  .tile-line { background: var(--color-paper); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 55%, transparent); }
+  .tile-hatch { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 55%, transparent); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-ink) 35%, transparent) 0 1px, transparent 1px 7px) var(--color-paper); }
+  .tile-art { background: url('/art/tiles.webp') 0 0 / 600% 300%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 40%, transparent); }
 
   .field {
     width: 100%;
@@ -154,7 +178,7 @@
     padding: 0.8rem 1rem;
     color: var(--color-text);
     transition: border-color 200ms, box-shadow 200ms;
-    &::placeholder { color: #5d6993; }
+    &::placeholder { color: #5a6b60; }
     &:hover { border-color: var(--color-ink); }
     &:focus { outline: none; border-color: var(--color-ink); box-shadow: 0 0 0 1px var(--color-ink); }
     &[aria-invalid='true'] { border-color: #b3123a; }
@@ -170,11 +194,11 @@
 @keyframes film { to { transform: translateX(-50%); } }
 
 /* Process: the box around the picked stage, the lines that branch from it, and the words that follow. */
-.pick i { position: absolute; width: 5px; height: 5px; background: var(--color-ink); }
-.pick i:nth-child(1) { left: -3px; top: -3px; }
-.pick i:nth-child(2) { right: -3px; top: -3px; }
-.pick i:nth-child(3) { left: -3px; bottom: -3px; }
-.pick i:nth-child(4) { right: -3px; bottom: -3px; }
+.pick i { position: absolute; width: 7px; height: 7px; background: var(--color-spark); }
+.pick i:nth-child(1) { left: -4px; top: -4px; }
+.pick i:nth-child(2) { right: -4px; top: -4px; }
+.pick i:nth-child(3) { left: -4px; bottom: -4px; }
+.pick i:nth-child(4) { right: -4px; bottom: -4px; }
 .branches path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 620ms var(--ease-in-out) forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 .branch-names li { opacity: 0; translate: -8px -50%; animation: name 520ms var(--ease-out) forwards; }

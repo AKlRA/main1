@@ -106,8 +106,11 @@ export default function Work() {
           {picks.map((p, i) => (
             <li key={p.id} className="invisible absolute will-change-transform">
               <a href={p.link} target="_blank" rel="noopener noreferrer" onFocus={() => bring(i + 1)} className="group relative block">
-                <span className={`block h-(--h) overflow-hidden border-2 border-white bg-white shadow-[14px_18px_0_rgb(11_18_70/0.28)] [--leaf:calc(var(--h)*0.24)] ${i % 2 ? 'leaf-alt' : 'leaf'}`}>
-                  <img src={p.cover} alt="" loading="lazy" className="size-full object-cover object-top transition-transform duration-1000 ease-(--ease-out) group-hover:scale-[1.04]" />
+                <span className="relative block h-(--h) [--cut:calc(var(--h)*0.13)]">
+                  <span className="absolute inset-0 translate-x-3.5 translate-y-4.5 bg-night/35 [clip-path:polygon(0_0,calc(100%-var(--cut))_0,100%_var(--cut),100%_100%,0_100%)]" />
+                  <span className="notch block size-full overflow-hidden border-2 border-white bg-white [--edge:#fff] [--rim:2px]">
+                    <img src={p.cover} alt="" loading="lazy" className="size-full object-cover object-top transition-transform duration-1000 ease-(--ease-out) group-hover:scale-[1.04]" />
+                  </span>
                 </span>
                 <span className="mt-6 flex items-start justify-between gap-6 above:absolute above:inset-x-0 above:bottom-full above:mb-5 above:mt-0 beside:pl-[22%]">
                   <span>
@@ -128,7 +131,7 @@ export default function Work() {
         <img ref={fallback} src="/art/muse-still.webp" alt="" loading="lazy" className="pointer-events-none absolute left-0 top-0 z-10 max-w-none opacity-0" />
         <div ref={dots} role="group" aria-label="Projects" className="absolute right-[calc(var(--gutter)*0.25)] top-1/2 flex -translate-y-1/2 flex-col max-lg:hidden">
           {picks.map((p, i) => (
-            <button key={p.id} type="button" aria-label={p.title} title={p.title} onClick={() => bring(i + 1)} className="group grid size-9 place-items-center"><span className="size-2.5 rounded-[0_60%] border border-white transition-[scale,background-color] duration-500 ease-(--ease-out) group-hover:bg-white group-data-[on=true]:scale-150 group-data-[on=true]:bg-white" /></button>
+            <button key={p.id} type="button" aria-label={p.title} title={p.title} onClick={() => bring(i + 1)} className="group grid size-9 place-items-center"><span className="size-2.5 border border-white transition-[scale,background-color] duration-500 ease-(--ease-out) group-hover:bg-white group-data-[on=true]:scale-150 group-data-[on=true]:border-spark group-data-[on=true]:bg-spark" /></button>
           ))}
         </div>
       </div>

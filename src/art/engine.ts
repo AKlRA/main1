@@ -1,5 +1,6 @@
+import { INK, MID, PALE, PAPER, WASH } from './palette';
+
 /** A calculating machine in the manner of Pascal's, 1642: gear train on top, number wheels behind little windows. All drawn in code. */
-const INK = '#1f3fee', PAPER = '#ffffff', PALE = '#dfe7ff', WASH = '#bccbff', MID = '#8b9ff8';
 export const ENGINE = { w: 2040, h: 1100, floor: 1062, cup: 176, x: 1020 };
 export interface EngineState {
   /** Turn of the main wheel, radians. */
@@ -20,6 +21,8 @@ const hatch = (c: C, box: [number, number, number, number], angle: number, gap: 
   c.restore();
 };
 const box = (c: C, x: number, y: number, w: number, h: number, r: number | number[], fill: string) => { c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = fill; c.fill(); };
+/** A box with its top right corner clipped, like every tile on the page. */
+const clipped = (c: C, x: number, y: number, w: number, h: number, cut: number) => { c.beginPath(); c.moveTo(x, y); c.lineTo(x + w - cut, y); c.lineTo(x + w, y + cut); c.lineTo(x + w, y + h); c.lineTo(x, y + h); c.closePath(); };
 const line = (c: C, w = 5) => { c.strokeStyle = INK; c.lineWidth = w; c.stroke(); };
 
 /** A pin wheel, like the ones inside the machine: rim, three curved spokes, pegs for teeth. */
@@ -74,15 +77,15 @@ export function engine(canvas: HTMLCanvasElement, labels: [string, string]) {
   const back = (c: C) => {
     // Feet and case.
     [CASE.x + 40, CASE.x + CASE.w - 190].forEach((x) => { box(c, x, CASE.y + CASE.h - 10, 150, ENGINE.floor - CASE.y - CASE.h + 10, [0, 0, 26, 26], WASH); line(c); hatch(c, [x, CASE.y + CASE.h, 150, 60], 0, 8, (t) => 0.2 + t * 0.4); });
-    box(c, CASE.x, CASE.y, CASE.w, CASE.h, [0, 90, 0, 90], PAPER);
+    clipped(c, CASE.x, CASE.y, CASE.w, CASE.h, 64); c.fillStyle = PAPER; c.fill();
     hatch(c, [CASE.x, CASE.y, CASE.w, CASE.h], -0.42, 9, (t) => Math.max(0, t - 0.6) * 1.15);
-    c.beginPath(); c.roundRect(CASE.x, CASE.y, CASE.w, CASE.h, [0, 90, 0, 90]); line(c, 7);
-    c.beginPath(); c.roundRect(CASE.x + 20, CASE.y + 20, CASE.w - 40, CASE.h - 40, [0, 72, 0, 72]); line(c, 2.5);
+    clipped(c, CASE.x, CASE.y, CASE.w, CASE.h, 64); line(c, 7);
+    clipped(c, CASE.x + 20, CASE.y + 20, CASE.w - 40, CASE.h - 40, 56); line(c, 2.5);
     box(c, CASE.x - 34, CASE.y - 26, CASE.w + 68, 34, 10, PALE); hatch(c, [CASE.x - 34, CASE.y - 26, CASE.w + 68, 34], 0, 7, (t) => (t > 0.5 ? 0.4 : 0)); c.beginPath(); c.roundRect(CASE.x - 34, CASE.y - 26, CASE.w + 68, 34, 10); line(c, 6);
     [[CASE.x + 46, CASE.y + 46], [CASE.x + CASE.w - 46, CASE.y + CASE.h - 46]].forEach(([x, y]) => { disc(c, x, y, 11); c.fillStyle = PALE; c.fill(); line(c, 3.5); c.beginPath(); c.moveTo(x - 7, y - 5); c.lineTo(x + 7, y + 5); line(c, 3.5); });
     // Posts that carry the train.
     TRAIN.forEach((w) => { box(c, w.x - 17, w.y, 34, CASE.y - 26 - w.y, 0, PALE); hatch(c, [w.x - 17, w.y, 34, CASE.y - w.y], Math.PI / 2, 7, (t) => t * 0.6); c.beginPath(); c.rect(w.x - 17, w.y, 34, CASE.y - 26 - w.y); line(c); });
-    slots.forEach((x) => { box(c, x - SLOT.w / 2 - 11, SLOT.y - 11, SLOT.w + 22, SLOT.h + 22, [0, 30, 0, 30], WASH); line(c, 4.5); });
+    slots.forEach((x) => { clipped(c, x - SLOT.w / 2 - 11, SLOT.y - 11, SLOT.w + 22, SLOT.h + 22, 26); c.fillStyle = WASH; c.fill(); line(c, 4.5); });
     c.fillStyle = INK; c.font = "500 40px 'Host Grotesk Variable', sans-serif"; c.textBaseline = 'middle';
     c.textAlign = 'right'; c.fillText(labels[0], slots[0] - SLOT.w / 2 - 24, SLOT.y + SLOT.h / 2);
     c.textAlign = 'left'; c.fillText(labels[1], slots[7] + SLOT.w / 2 + 24, SLOT.y + SLOT.h / 2);
@@ -119,7 +122,7 @@ export function engine(canvas: HTMLCanvasElement, labels: [string, string]) {
       });
       slots.forEach((x, i) => {
         const v = s.digits[i] ?? 0, n = Math.floor(v), f = v - n;
-        c.save(); c.beginPath(); c.roundRect(x - SLOT.w / 2, SLOT.y, SLOT.w, SLOT.h, [0, 22, 0, 22]); c.fillStyle = PAPER; c.fill(); c.clip();
+        c.save(); clipped(c, x - SLOT.w / 2, SLOT.y, SLOT.w, SLOT.h, 20); c.fillStyle = PAPER; c.fill(); c.clip();
         c.fillStyle = INK; c.font = "500 112px 'Host Grotesk Variable', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle';
         for (let j = -1; j <= 1; j++) {
           // The number wheel is round, so figures flatten as they roll out of sight.
@@ -128,7 +131,7 @@ export function engine(canvas: HTMLCanvasElement, labels: [string, string]) {
         }
         for (let j = 0; j < 5; j++) { const t = 0.32 * (1 - j / 5); c.lineWidth = 7 * t * 2; c.strokeStyle = INK; [SLOT.y + 4 + j * 7, SLOT.y + SLOT.h - 4 - j * 7].forEach((q) => { c.beginPath(); c.moveTo(x - 60, q); c.lineTo(x + 60, q); c.stroke(); }); }
         c.restore();
-        c.beginPath(); c.roundRect(x - SLOT.w / 2, SLOT.y, SLOT.w, SLOT.h, [0, 22, 0, 22]); line(c, 4);
+        clipped(c, x - SLOT.w / 2, SLOT.y, SLOT.w, SLOT.h, 20); line(c, 4);
         if (spin) { c.save(); c.translate(x, DIAL.y); c.rotate((v / 10) * Math.PI * 2 * (i % 2 ? -1 : 1)); c.drawImage(spin.el, -spin.R, -spin.R, spin.R * 2, spin.R * 2); c.restore(); }
       });
     },

@@ -102,7 +102,7 @@ export default function Process() {
     <>
       <p className="max-w-[44ch] text-soft">{step.desc}</p>
       <a href={seen.link} target="_blank" rel="noopener noreferrer" className="group mt-6 inline-flex items-center gap-4">
-        <img src={seen.cover} alt="" loading="lazy" className="h-14 w-22 rounded-[0_1rem] border border-rule object-cover object-top" />
+        <img src={seen.cover} alt="" loading="lazy" className="h-14 w-22 border border-rule object-cover object-top" />
         <span>See it in <span className="text-ink">{seen.title}</span></span>
         <ArrowRight size={18} className="text-ink transition-transform duration-300 ease-(--ease-out) group-hover:translate-x-1" />
       </a>
@@ -125,7 +125,7 @@ export default function Process() {
                 return (
                   <li key={s.id} className="relative border-b border-text/70 max-lg:last:border-b">
                     <h3>
-                      <button type="button" aria-current={on ? 'step' : undefined} onClick={(e) => { if (wide) pick(i, true); else window.scrollTo({ top: e.currentTarget.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.62 }); }} onPointerEnter={(e) => { if (e.pointerType === 'mouse' && now.current !== i) pick(i, true); }} className={`flex h-[clamp(4rem,calc(var(--u)*0.98),6.4rem)] w-full items-center gap-5 text-left transition-colors duration-500 ease-(--ease-out) ${on ? 'text-text' : 'text-[#737a94] hover:text-text'}`}>
+                      <button type="button" aria-current={on ? 'step' : undefined} onClick={(e) => { if (wide) pick(i, true); else window.scrollTo({ top: e.currentTarget.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.62 }); }} onPointerEnter={(e) => { if (e.pointerType === 'mouse' && now.current !== i) pick(i, true); }} className={`flex h-[clamp(4rem,calc(var(--u)*0.98),6.4rem)] w-full items-center gap-5 text-left transition-colors duration-500 ease-(--ease-out) ${on ? 'text-text' : 'text-[#66756b] hover:text-text'}`}>
                         <span className="tabular w-4 text-sm">{i + 1}</span>
                         <span data-name className="relative px-2 text-title leading-none">
                           {s.title}

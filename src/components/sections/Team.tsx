@@ -18,8 +18,8 @@ export default function Team() {
       </div>
       <ul className="relative mx-(--gutter) mt-(--u) grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {team.map((m) => (
-          <li key={m.id} className="group leaf even:leaf-alt flex flex-col overflow-hidden border border-ink/50 bg-paper">
-            {/* Portraits print in blue and develop to full colour under the pointer. */}
+          <li key={m.id} className="group notch flex flex-col overflow-hidden border border-ink/50 bg-paper">
+            {/* Portraits print in ink and develop to full colour under the pointer. */}
             <div className="relative aspect-[4/5] overflow-hidden bg-ink">
               <img src={m.image} alt={m.name} loading="lazy" className="size-full object-cover opacity-90 mix-blend-screen contrast-110 grayscale" />
               <img src={m.image} alt="" aria-hidden loading="lazy" className="absolute inset-0 size-full object-cover transition-[clip-path] duration-700 ease-(--ease-in-out) [clip-path:inset(0_100%_0_0)] group-focus-within:[clip-path:inset(0)] group-hover:[clip-path:inset(0)]" />

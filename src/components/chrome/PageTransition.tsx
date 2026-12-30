@@ -8,9 +8,11 @@ import { TransitionContext, type Go } from './transitionContext';
 
 const COLS = 8;
 const ROWS = 5;
+const CLIPPED = 'polygon(0% 0%, 55% 0%, 100% 45%, 100% 100%, 0% 100%)';
+const SQUARE = 'polygon(0% 0%, 100% 0%, 100% 0%, 100% 100%, 0% 100%)';
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 
-/** Route changes grow blue leaves over the old page until they close up, then shrink them off the new one. Same-page links just scroll. */
+/** Route changes grow clipped tiles over the old page until they close up, then shrink them off the new one. Same-page links just scroll. */
 export function PageTransitionProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -44,10 +46,10 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       gsap
         .timeline({ onComplete: () => { busy.current = false; } })
         .set(sheet.current, { display: 'grid' })
-        .fromTo(tiles, { scale: 0, borderRadius: '0% 62% 0% 62%' }, { scale: 1.01, borderRadius: '0% 0% 0% 0%', duration: 0.6, ease: 'ax.inOut', stagger: { ...stagger, from: 'start' } })
+        .fromTo(tiles, { scale: 0, clipPath: CLIPPED }, { scale: 1.01, clipPath: SQUARE, duration: 0.6, ease: 'ax.inOut', stagger: { ...stagger, from: 'start' } })
         .add(() => { flushSync(() => navigate(href)); void nextFrame().then(land); })
         .add(land, '+=0.18')
-        .to(tiles, { scale: 0, borderRadius: '62% 0% 62% 0%', duration: 0.6, ease: 'ax.inOut', stagger: { ...stagger, from: 'start' } })
+        .to(tiles, { scale: 0, clipPath: CLIPPED, duration: 0.6, ease: 'ax.inOut', stagger: { ...stagger, from: 'start' } })
         .set(sheet.current, { display: 'none' });
     },
     [navigate, pathname, reduce, scrollTo],

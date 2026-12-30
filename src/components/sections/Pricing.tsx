@@ -34,7 +34,7 @@ export default function Pricing() {
 
       <ul className="relative mt-10 grid gap-3 lg:mt-0 lg:grid-cols-3">
         {pricingPlans.map((p) => (
-          <li key={p.id} data-surface={p.recommended ? 'ink' : undefined} onPointerEnter={() => setSum(FROM[p.id])} onFocus={() => setSum(FROM[p.id])} className={`leaf even:leaf-alt flex flex-col border border-ink/50 p-7 lg:p-10 ${p.recommended ? 'bg-ink text-white' : 'bg-paper'}`}>
+          <li key={p.id} data-surface={p.recommended ? 'ink' : undefined} onPointerEnter={() => setSum(FROM[p.id])} onFocus={() => setSum(FROM[p.id])} className={`notch flex flex-col border border-ink/50 p-7 lg:p-10 ${p.recommended ? 'bg-ink text-white' : 'bg-paper'}`}>
             <h2 className="text-head">{p.name}</h2>
             <p className="tabular mt-6 text-[clamp(1.9rem,2.7vw,2.75rem)] leading-tight tracking-[-0.035em]">{p.price}</p>
             <p className={`tabular min-h-7 ${p.recommended ? '' : 'text-soft'}`}>{p.originalPrice && <>Usually <s>{p.originalPrice}</s></>}</p>

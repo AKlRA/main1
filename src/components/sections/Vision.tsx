@@ -38,7 +38,7 @@ export default function Vision() {
     a.href = url; a.download = 'my-mark.svg'; a.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  const tool = 'group flex min-h-16 flex-col justify-between gap-1 border-ink/50 p-3 text-left transition-colors duration-300 enabled:hover:bg-ink enabled:hover:text-white disabled:text-[#737a94] lg:min-h-20 lg:p-4';
+  const tool = 'group flex min-h-16 flex-col justify-between gap-1 border-ink/50 p-3 text-left transition-colors duration-300 enabled:hover:bg-ink enabled:hover:text-white disabled:text-[#66756b] lg:min-h-20 lg:p-4';
   const cells: [string, string][] = [['You drew', read.input], ['We made', read.output], ['Angles', read.angles], ['Corner radius', read.radius], ['Engineered in', read.ms]];
 
   return (
@@ -47,7 +47,7 @@ export default function Vision() {
         <h2 className="shrink-0 text-display">Envision it. <br className="sm:hidden" />We’ll <span className="text-ink">engineer it.</span></h2>
         <p className="max-w-[40ch] text-soft">{mine ? 'Keep going. Every line you add is cleaned up and repeated around the middle.' : 'Draw a shape on the board. It comes back as clean geometry, the way a rough idea comes back from us as a working product.'}</p>
       </div>
-      <div className="leaf mt-[calc(var(--u)*0.6)] overflow-hidden border border-ink/60 bg-paper [--leaf:calc(var(--u)*0.9)] lg:mx-(--u)">
+      <div className="notch mt-[calc(var(--u)*0.6)] overflow-hidden border border-ink/60 bg-paper [--cut:calc(var(--u)*0.4)] lg:mx-(--u)">
         <div className="grid grid-cols-2 divide-x divide-ink/50 border-b border-ink/60 sm:grid-cols-4">
           <button type="button" onClick={repeat} className={tool}><span className="text-sm">Repeat</span><span className="tabular text-ink group-hover:text-white">{turns === 1 ? 'Once' : `${turns} times around`}</span></button>
           <button type="button" disabled={!mine || !count} onClick={() => handle.current?.undo()} className={tool}><span className="text-sm">Last line</span><span>Undo</span></button>

@@ -1,3 +1,4 @@
+import { INK, ink, sheet, tint } from './palette';
 import { damp, frameLoop, ramp } from '../scenes/loop';
 
 type V = [number, number, number];
@@ -6,7 +7,7 @@ interface Face { p: [V, V, V, V]; e: [number, number, number, number]; fill: num
 interface Note { at: V; text: string; dx: number; dy: number }
 interface Model { faces: Face[]; notes: Note[]; spans: { a: V; b: V; text: string }[] }
 
-const FILLS = [[255, 255, 255], [223, 231, 255], [188, 203, 255], [31, 63, 238]];
+const FILLS = [tint(0), tint(0.13), tint(0.28), tint(1)];
 const ALL: Face['e'] = [1, 1, 1, 1];
 
 const box = (x: number, y: number, z: number, w: number, h: number, d: number, fill = 0): Face[] => {
@@ -132,7 +133,7 @@ export function blueprint(canvas: HTMLCanvasElement, first: number, reduced: boo
     const g = 1.5, y = -1.1;
     for (let i = -4; i <= 4; i++) {
       const q = (i / 4) * g;
-      ctx.strokeStyle = `rgba(31,63,238,${Math.abs(i) === 4 ? 0.4 : 0.13})`; ctx.lineWidth = 1;
+      ctx.strokeStyle = ink(Math.abs(i) === 4 ? 0.4 : 0.13); ctx.lineWidth = 1;
       for (const [a, b] of [[[q, y, -g], [q, y, g]], [[-g, y, q], [g, y, q]]] as [V, V][]) { const A = flat(a), B = flat(b); ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); }
     }
     const order = now.map((f) => { const q = f.p.map(flat); return { f, q, z: f.on * 100 + q[0][2] + q[1][2] + q[2][2] + q[3][2] }; }).filter((o) => o.f.a > 0.01).sort((a, b) => a.z - b.z);
@@ -141,17 +142,17 @@ export function blueprint(canvas: HTMLCanvasElement, first: number, reduced: boo
       ctx.fillStyle = `rgba(${f.c[0] | 0},${f.c[1] | 0},${f.c[2] | 0},${f.a * 0.96})`; ctx.fill();
       ctx.lineWidth = 0.6; ctx.strokeStyle = ctx.fillStyle; ctx.stroke();
       ctx.lineWidth = Math.max(1, Math.min(W, H) / 520);
-      for (let i = 0; i < 4; i++) if (f.e[i] * f.a > 0.04) { const a = q[i], b = q[(i + 1) % 4]; ctx.strokeStyle = `rgba(31,63,238,${f.e[i] * f.a})`; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+      for (let i = 0; i < 4; i++) if (f.e[i] * f.a > 0.04) { const a = q[i], b = q[(i + 1) % 4]; ctx.strokeStyle = ink(f.e[i] * f.a); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
     }
     if (notes < 0.01) return;
     const m = models[to], size = Math.max(11, Math.min(14, W / 42)), far = Math.min(1, Math.min(W, H * 1.35) / 560);
     ctx.font = `500 ${size}px 'Host Grotesk Variable', sans-serif`; ctx.textBaseline = 'middle'; ctx.lineWidth = 1;
     const label = (s: string, x: number, y0: number, a: number, align: CanvasTextAlign) => {
       ctx.textAlign = align; ctx.globalAlpha = a;
-      const w = ctx.measureText(s).width; ctx.fillStyle = 'rgba(244,246,251,.86)'; ctx.fillRect(align === 'left' ? x - 3 : align === 'right' ? x - w - 3 : x - w / 2 - 3, y0 - size * 0.7, w + 6, size * 1.4);
-      ctx.fillStyle = '#1f3fee'; ctx.fillText(s, x, y0); ctx.globalAlpha = 1;
+      const w = ctx.measureText(s).width; ctx.fillStyle = sheet(0.86); ctx.fillRect(align === 'left' ? x - 3 : align === 'right' ? x - w - 3 : x - w / 2 - 3, y0 - size * 0.7, w + 6, size * 1.4);
+      ctx.fillStyle = INK; ctx.fillText(s, x, y0); ctx.globalAlpha = 1;
     };
-    ctx.strokeStyle = '#1f3fee';
+    ctx.strokeStyle = INK;
     m.spans.forEach((s, i) => {
       const k = ramp(i * 0.12, 0.6 + i * 0.12, notes), A = flat(s.a), B = flat(s.b), mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
       const l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx = (-(B[1] - A[1]) / l) * 5, ny = ((B[0] - A[0]) / l) * 5;
@@ -163,7 +164,7 @@ export function blueprint(canvas: HTMLCanvasElement, first: number, reduced: boo
       const k = ramp(0.2 + i * 0.13, 0.62 + i * 0.13, notes); if (k <= 0) return;
       const A = flat(n.at), y0 = A[1] + n.dy * far, e = Math.sign(n.dx) * 18 * far, room = ctx.measureText(n.text).width + Math.abs(e) + 8;
       const x = Math.max(n.dx < 0 ? room : 0, Math.min(n.dx > 0 ? W - room : W, A[0] + n.dx * far));
-      ctx.globalAlpha = 1; ctx.fillStyle = '#1f3fee'; ctx.fillRect(A[0] - 2.5, A[1] - 2.5, 5, 5);
+      ctx.globalAlpha = 1; ctx.fillStyle = INK; ctx.fillRect(A[0] - 2.5, A[1] - 2.5, 5, 5);
       ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(A[0] + (x - A[0]) * k, A[1] + (y0 - A[1]) * k); if (k > 0.96) ctx.lineTo(x + e, y0); ctx.stroke();
       label(n.text, x + e + Math.sign(n.dx) * 5, y0, ramp(0.7, 1, k), n.dx > 0 ? 'left' : 'right');
     });

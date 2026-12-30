@@ -23,13 +23,13 @@ export default function Footer() {
         <Tiles cells={WIDE} small={SMALL} />
         <div className="relative z-10 pt-[calc(var(--nav)+var(--u)/2)] lg:static lg:pt-0">
           {/* The headline sits on a stepped block of tiles, which the iron hand reaches for. */}
-          <div data-surface="ink" className="leaf-alt relative bg-ink text-white [--leaf:min(calc(var(--u)*1.2),3.5rem)] lg:[--leaf:calc(var(--u)*1.2)] max-lg:mx-(--gutter) lg:absolute lg:left-[calc(var(--u)*10)] lg:top-[calc(var(--u)*2)] lg:h-[calc(var(--u)*4)] lg:w-[calc(var(--u)*8)]">
-            <span aria-hidden className="leaf absolute -bottom-(--u) -left-(--u) size-(--u) bg-ink max-lg:hidden" />
+          <div data-surface="ink" className="notch bg-ink text-white [--cut:calc(var(--u)*0.5)] max-lg:mx-(--gutter) lg:absolute lg:left-[calc(var(--u)*10)] lg:top-[calc(var(--u)*2)] lg:h-[calc(var(--u)*4)] lg:w-[calc(var(--u)*8)]">
             <div className="flex h-full flex-col justify-center gap-[clamp(0.75rem,1.4vw,1.75rem)] p-6 text-right lg:px-(--u) lg:py-4">
               <h2 className="text-display">Put your idea <br className="max-lg:hidden" /><span className="font-semibold">in good hands</span></h2>
               <p className="ml-auto max-w-[36ch] text-lead">Tell us what you want to build. An engineer reads every request and replies within one working day.</p>
             </div>
           </div>
+          <span aria-hidden className="absolute left-[calc(var(--u)*9)] top-[calc(var(--u)*6)] size-(--u) bg-ink max-lg:hidden" />
           <div className="flex justify-end max-lg:mx-(--gutter) lg:absolute lg:left-[calc(var(--u)*14)] lg:top-[calc(var(--u)*6)]">
             <button type="button" onClick={openQuote} className="btn btn-night">Get a quote</button>
             <TransitionLink to="/work" className="btn btn-line">See the work</TransitionLink>

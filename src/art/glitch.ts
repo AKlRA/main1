@@ -1,3 +1,5 @@
+import { INK, MID, NIGHT, PAPER, SPARK } from './palette';
+
 /** What a broken build leaves behind. */
 const NOTES = ['NaN', 'null', '{ }', ';', '404', '0x1F', '</>', 'undefined', '!==', '[ ]', 'EOF', '=> ?'];
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -61,7 +63,7 @@ export function glitcher(canvas: HTMLCanvasElement, dpr: number) {
         ctx.restore();
         return;
       }
-      for (const [colour, dx] of [['#12c8ff', -0.014], ['#7d8dff', 0.016]] as const) {
+      for (const [colour, dx] of [[MID, 0.016], [SPARK, -0.014]] as const) {
         tc.globalCompositeOperation = 'source-over'; tc.clearRect(0, 0, W, H); tc.drawImage(copy, 0, 0);
         tc.globalCompositeOperation = 'source-in'; tc.fillStyle = colour; tc.fillRect(0, 0, W, H);
         ctx.globalAlpha = 0.75 * level; ctx.drawImage(tint, dx * W * level, 0);
@@ -88,9 +90,9 @@ export function glitcher(canvas: HTMLCanvasElement, dpr: number) {
       ctx.textBaseline = 'middle';
       notes.forEach((n) => {
         const x = Math.round(n.x * W), y = Math.round(n.y * H), w = ctx.measureText(n.t).width + 12 * dpr, h = 22 * dpr;
-        ctx.fillStyle = n.solid ? '#1f3fee' : '#ffffff'; ctx.fillRect(x, y - h / 2, w, h);
-        if (!n.solid) { ctx.strokeStyle = '#1f3fee'; ctx.lineWidth = dpr; ctx.strokeRect(x, y - h / 2, w, h); }
-        ctx.fillStyle = n.solid ? '#ffffff' : '#1f3fee'; ctx.fillText(n.t, x + 6 * dpr, y + dpr);
+        ctx.fillStyle = n.solid ? SPARK : PAPER; ctx.fillRect(x, y - h / 2, w, h);
+        if (!n.solid) { ctx.strokeStyle = INK; ctx.lineWidth = dpr; ctx.strokeRect(x, y - h / 2, w, h); }
+        ctx.fillStyle = n.solid ? NIGHT : INK; ctx.fillText(n.t, x + 6 * dpr, y + dpr);
       });
       ctx.restore();
     },

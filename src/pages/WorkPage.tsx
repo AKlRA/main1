@@ -28,7 +28,7 @@ export default function WorkPage() {
       </div>
       <div role="group" aria-label="Filter by type" className="relative mx-(--gutter) flex flex-wrap gap-1.5">
         {kinds.map((k) => (
-          <button key={k} type="button" aria-pressed={k === kind} onClick={() => setKind(k)} className="min-h-12 rounded-[0_1.1rem] border even:rounded-[1.1rem_0] border-ink/50 bg-paper px-4 text-ink transition-colors duration-200 hover:bg-wash aria-pressed:bg-ink aria-pressed:text-white">
+          <button key={k} type="button" aria-pressed={k === kind} onClick={() => setKind(k)} className="min-h-12 notch border [--cut:0.8rem] border-ink/50 bg-paper px-4 text-ink transition-colors duration-200 hover:bg-wash aria-pressed:bg-ink aria-pressed:text-white">
             {k}
           </button>
         ))}

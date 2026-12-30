@@ -1,3 +1,4 @@
+import { INK } from './palette';
 import type { Limb, Rig } from './rigs';
 import { damp, frameLoop } from '../scenes/loop';
 import { glitcher } from './glitch';
@@ -107,7 +108,7 @@ export function crawler(canvas: HTMLCanvasElement, host: HTMLElement, rig: Rig, 
     ctx.scale(dpr * s, dpr * s);
     ctx.rotate(th);
     ctx.translate(-C.x, -C.y);
-    ctx.strokeStyle = '#1f3fee';
+    ctx.strokeStyle = INK;
     ctx.lineCap = 'round';
     rig.feelers.forEach((f, k) => {
       const root = f[0];

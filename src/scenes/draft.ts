@@ -1,3 +1,4 @@
+import { INK, NIGHT, SPARK, ink } from '../art/palette';
 import { frameLoop, ramp } from './loop';
 
 export type P = [number, number];
@@ -158,13 +159,13 @@ export function board(canvas: HTMLCanvasElement, opts: { reduced: boolean; onSha
     const [mx, my] = mid();
     ctx.lineWidth = 1;
     for (const [every, a] of [[G, 0.06], [G * 5, 0.13]]) {
-      ctx.strokeStyle = `rgba(31,63,238,${a})`; ctx.beginPath();
+      ctx.strokeStyle = ink(a); ctx.beginPath();
       for (let x = mx % every; x < W; x += every) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); }
       for (let y = my % every; y < H; y += every) { ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); }
       ctx.stroke();
     }
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    ctx.strokeStyle = '#1f3fee'; ctx.beginPath(); ctx.moveTo(mx - 7, my); ctx.lineTo(mx + 7, my); ctx.moveTo(mx, my - 7); ctx.lineTo(mx, my + 7); ctx.stroke();
+    ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(mx - 7, my); ctx.lineTo(mx + 7, my); ctx.moveTo(mx, my - 7); ctx.lineTo(mx, my + 7); ctx.stroke();
     ctx.font = "500 12px 'Host Grotesk Variable', sans-serif"; ctx.textBaseline = 'middle';
     ctx.globalAlpha = fade;
     shapes.forEach((s, i) => {
@@ -174,8 +175,8 @@ export function board(canvas: HTMLCanvasElement, opts: { reduced: boolean; onSha
         const w = j * (0.5 / turns), k = ramp(0.25 + w * 1.4, 1.05 + w * 1.4, a), f = ramp(1 + w * 1.4, 1.35 + w * 1.4, a);
         if (k <= 0) continue;
         ctx.save(); ctx.translate(mx, my); ctx.rotate((j / turns) * Math.PI * 2); ctx.translate(-mx, -my);
-        if (s.stroke) { ctx.lineWidth = 1.5; ctx.strokeStyle = '#1f3fee'; if (f < 1) outline(s, k); if (f > 0) { ctx.lineWidth = s.stroke * f; ctx.stroke(p2); } }
-        else { if (f > 0) { ctx.save(); ctx.globalAlpha *= f; ctx.fillStyle = '#1f3fee'; ctx.fill(p2); ctx.restore(); } ctx.lineWidth = 1.5; ctx.strokeStyle = '#1f3fee'; outline(s, k); }
+        if (s.stroke) { ctx.lineWidth = 1.5; ctx.strokeStyle = INK; if (f < 1) outline(s, k); if (f > 0) { ctx.lineWidth = s.stroke * f; ctx.stroke(p2); } }
+        else { if (f > 0) { ctx.save(); ctx.globalAlpha *= f; ctx.fillStyle = INK; ctx.fill(p2); ctx.restore(); } ctx.lineWidth = 1.5; ctx.strokeStyle = INK; outline(s, k); }
         ctx.restore();
       }
       if (!last) return;
@@ -183,15 +184,15 @@ export function board(canvas: HTMLCanvasElement, opts: { reduced: boolean; onSha
       if (show <= 0) return;
       ctx.save(); ctx.globalAlpha *= show;
       // Construction: the hand's line, the rules through each corner, a dimension and the radius.
-      ctx.strokeStyle = 'rgba(69,76,102,.7)'; ctx.setLineDash([1, 5]); ctx.lineWidth = 1.4; ctx.beginPath(); s.raw.forEach((p, k) => (k ? ctx.lineTo(...p) : ctx.moveTo(...p))); if (s.closed) ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(71,86,77,.7)'; ctx.setLineDash([1, 5]); ctx.lineWidth = 1.4; ctx.beginPath(); s.raw.forEach((p, k) => (k ? ctx.lineTo(...p) : ctx.moveTo(...p))); if (s.closed) ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
       const cs: P[] = s.round ? [[s.corners[0][0] - s.radius, s.corners[0][1] - s.radius], [s.corners[0][0] + s.radius, s.corners[0][1] + s.radius]] : s.corners;
       const sweep = ramp(0, 0.7, a);
-      ctx.strokeStyle = 'rgba(31,63,238,.3)'; ctx.lineWidth = 1; ctx.beginPath();
+      ctx.strokeStyle = ink(0.3); ctx.lineWidth = 1; ctx.beginPath();
       [...new Set(cs.map((p) => p[0]))].forEach((x) => { ctx.moveTo(x, 0); ctx.lineTo(x, H * sweep); });
       [...new Set(cs.map((p) => p[1]))].forEach((y) => { ctx.moveTo(0, y); ctx.lineTo(W * sweep, y); });
       ctx.stroke();
       const n = ramp(0.8, 1.2, a);
-      ctx.globalAlpha *= n; ctx.fillStyle = '#1f3fee'; ctx.strokeStyle = '#1f3fee';
+      ctx.globalAlpha *= n; ctx.fillStyle = INK; ctx.strokeStyle = INK;
       cs.forEach((p) => ctx.fillRect(p[0] - 2.5, p[1] - 2.5, 5, 5));
       if (s.round) { const [x, y] = s.corners[0]; text(`R ${s.radius}`, x + s.radius + 12, y - s.radius - 10); }
       else {
@@ -207,11 +208,11 @@ export function board(canvas: HTMLCanvasElement, opts: { reduced: boolean; onSha
       ctx.restore();
     });
     ctx.globalAlpha = 1;
-    if (pen && pen.length > 1) { ctx.strokeStyle = '#0b0e1a'; ctx.lineWidth = 2; ctx.beginPath(); pen.forEach((p, i) => { if (!i) ctx.moveTo(...p); else { const q = pen![i - 1]; ctx.quadraticCurveTo(q[0], q[1], (q[0] + p[0]) / 2, (q[1] + p[1]) / 2); } }); ctx.stroke(); }
+    if (pen && pen.length > 1) { ctx.strokeStyle = NIGHT; ctx.lineWidth = 2; ctx.beginPath(); pen.forEach((p, i) => { if (!i) ctx.moveTo(...p); else { const q = pen![i - 1]; ctx.quadraticCurveTo(q[0], q[1], (q[0] + p[0]) / 2, (q[1] + p[1]) / 2); } }); ctx.stroke(); }
     if (at.on > 0.02) {
-      ctx.globalAlpha = at.on; ctx.strokeStyle = 'rgba(31,63,238,.42)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(at.x, 0); ctx.lineTo(at.x, H); ctx.moveTo(0, at.y); ctx.lineTo(W, at.y); ctx.stroke();
-      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1f3fee'; ctx.lineWidth = 1.5; ctx.fillRect(at.x - 4, at.y - 4, 8, 8); ctx.strokeRect(at.x - 4, at.y - 4, 8, 8);
-      const r = at.x > W - 130; ctx.fillStyle = '#1f3fee'; text(`x ${((at.x - mx) / G).toFixed(1)}  y ${((my - at.y) / G).toFixed(1)}`, at.x + (r ? -14 : 14), at.y + (at.y > H - 30 ? -16 : 16), r ? 'right' : 'left');
+      ctx.globalAlpha = at.on; ctx.strokeStyle = ink(0.42); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(at.x, 0); ctx.lineTo(at.x, H); ctx.moveTo(0, at.y); ctx.lineTo(W, at.y); ctx.stroke();
+      ctx.fillStyle = SPARK; ctx.fillRect(at.x - 4.5, at.y - 4.5, 9, 9);
+      const r = at.x > W - 130; ctx.fillStyle = INK; text(`x ${((at.x - mx) / G).toFixed(1)}  y ${((my - at.y) / G).toFixed(1)}`, at.x + (r ? -14 : 14), at.y + (at.y > H - 30 ? -16 : 16), r ? 'right' : 'left');
       ctx.globalAlpha = 1;
     }
   };
@@ -256,7 +257,7 @@ export function board(canvas: HTMLCanvasElement, opts: { reduced: boolean; onSha
     svg() {
       if (!shapes.length) return null;
       const [mx, my] = mid();
-      const one = shapes.map((s) => (s.stroke ? `<path d="${s.d}" fill="none" stroke="#1f3fee" stroke-width="${s.stroke}" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="${s.d}" fill="#1f3fee"/>`)).join('');
+      const one = shapes.map((s) => (s.stroke ? `<path d="${s.d}" fill="none" stroke="${INK}" stroke-width="${s.stroke}" stroke-linecap="round" stroke-linejoin="round"/>` : `<path d="${s.d}" fill="${INK}"/>`)).join('');
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.round(W)} ${Math.round(H)}">${Array.from({ length: turns }, (_, i) => `<g transform="rotate(${(i * 360) / turns} ${mx} ${my})">${one}</g>`).join('')}</svg>`;
     },
     dispose() { stop(); canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', drag); canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up); canvas.removeEventListener('pointerleave', out); },

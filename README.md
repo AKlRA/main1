@@ -20,15 +20,15 @@ requests. Without it, the quote form hands the request to WhatsApp with the deta
 | `src/scenes/` | `PaperGlobe.ts` is the globe that comes apart and turns over into a headline. `draft.ts` is the drafting board: freehand in, geometry out |
 | `src/components/sections/` | Page sections, one file each |
 | `src/components/chrome/` | Page transition and the links that trigger it |
-| `src/components/ui/` | Loose leaves, picture mosaic, wrappers for the drawings, logo mark, quote modal |
+| `src/components/ui/` | Loose tiles, picture mosaic, wrappers for the drawings, logo mark, quote modal |
 | `src/motion/` | GSAP setup, Lenis smooth scroll, easing tokens, `useScrollProgress` |
 | `src/data/` | Content: projects, team, pricing, contact details |
 | `public/art/` | The drawings, the 18 patterns and the globe's coastlines |
 
 ## Conventions
 
-- **Colour.** Pale paper, one blue ink and a near-black for the menu and footer. Every colour is a token in `src/index.css`; the default Tailwind palette is switched off.
-- **Shape.** Everything sits on a grid of `--u`: 20 across the page, 8 on a phone. One shape is used throughout, a leaf with two opposite corners rounded by `--leaf` (`.leaf`, and `.leaf-alt` leaning the other way). To change the shape everywhere, start with `--leaf` and `.tile` in `src/index.css`. Loose leaves are lists of `[column, row, face]` at the top of each section; a number as the face picks one of the 18 patterns.
+- **Colour.** Pale paper, one banknote-green ink, a near-black for the menu and footer, and a coral spark kept for faults and for whatever is picked. The page's colours are tokens in `src/index.css` (the default Tailwind palette is switched off); the drawings' are in `src/art/palette.ts`. The pictures in `public/art` are printed in the ink, so they need recolouring if it changes.
+- **Shape.** Everything sits on a grid of `--u`: 20 across the page, 8 on a phone. One shape is used throughout, a square tile with one corner clipped by `--cut`, like a punched card (`.notch`). To change the shape everywhere, start with `--cut` and `.notch` in `src/index.css`. Loose tiles are lists of `[column, row, face]` at the top of each section; a number as the face picks one of the 18 patterns.
 - **Scroll scenes.** A tall section with a sticky child reports 0..1 progress. Scenes ease towards that value every frame, so they never snap.
 - **Loading.** The drawings load only when a scene is near the screen. Rendering stops when it leaves.
 - **Reduced motion.** Figures hold still, and the globe and work scenes become ordinary sections.

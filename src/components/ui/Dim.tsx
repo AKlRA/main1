@@ -10,7 +10,7 @@ export default function Dim({ vertical = false, className = '' }: { vertical?: b
     return () => ro.disconnect();
   }, [vertical]);
   return (
-    <span ref={root} aria-hidden className={`pointer-events-none absolute grid place-items-center text-[0.6875rem] leading-none text-[#8ea0ff] ${vertical ? 'w-3 border-y border-[#5b70f5] bg-[linear-gradient(#5b70f5,#5b70f5)] bg-[length:1px_100%] bg-center bg-no-repeat' : 'h-3 border-x border-[#5b70f5] bg-[linear-gradient(#5b70f5,#5b70f5)] bg-[length:100%_1px] bg-center bg-no-repeat'} ${className}`}>
+    <span ref={root} aria-hidden className={`pointer-events-none absolute grid place-items-center text-[0.6875rem] leading-none text-[#8fc4a8] ${vertical ? 'w-3 border-y border-[#3f9a70] bg-[linear-gradient(#3f9a70,#3f9a70)] bg-[length:1px_100%] bg-center bg-no-repeat' : 'h-3 border-x border-[#3f9a70] bg-[linear-gradient(#3f9a70,#3f9a70)] bg-[length:100%_1px] bg-center bg-no-repeat'} ${className}`}>
       <span ref={text} className={`tabular bg-night px-1.5 ${vertical ? '-rotate-90' : ''}`} />
     </span>
   );

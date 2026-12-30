@@ -126,7 +126,7 @@ export default function Statement() {
         {/* Above the machine, so the globe sits in front of its cup. */}
         <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
         <div ref={marker} aria-hidden className="pointer-events-none absolute left-0 top-0 z-20 opacity-0">
-          <span className="absolute -left-1.5 -top-1.5 size-3 bg-night ring-4 ring-white" />
+          <span className="absolute -left-1.5 -top-1.5 size-3 bg-spark ring-4 ring-white" />
           <span className="absolute left-3 top-0 h-px w-[calc(var(--u)*1.6)] bg-night max-lg:hidden" />
           <span className="absolute left-0 top-4 -translate-x-1/2 whitespace-nowrap bg-night px-3 py-2 text-white lg:left-[calc(var(--u)*1.6+0.75rem)] lg:top-0 lg:-translate-y-1/2 lg:translate-x-0">Built in Bengaluru</span>
         </div>

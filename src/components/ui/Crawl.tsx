@@ -25,7 +25,7 @@ export default function Crawl({ creature, scale, home, walk, onFix, className = 
   }, [creature, reduced]);
   return (
     <div ref={host} aria-hidden className={`pointer-events-none absolute inset-0 overflow-clip ${className}`}>
-      <canvas ref={canvas} className="absolute left-0 top-0 max-w-none [filter:drop-shadow(10px_16px_0_rgb(18_38_168/0.1))]" />
+      <canvas ref={canvas} className="absolute left-0 top-0 max-w-none [filter:drop-shadow(10px_16px_0_rgb(6_60_38/0.12))]" />
     </div>
   );
 }

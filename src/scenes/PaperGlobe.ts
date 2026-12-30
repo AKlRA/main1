@@ -1,3 +1,4 @@
+import { GL } from '../art/palette';
 import { damp, frameLoop, ramp } from './loop';
 
 const HOME = { lat: 12.97, lon: 77.59 };
@@ -28,8 +29,8 @@ void main(){
   f=mat2(cos(rz),sin(rz),-sin(rz),cos(rz))*f;
   vec2 p=c+f;
   vFace=step(0.,ct);vTurn=abs(ct);
-  // In the air each piece is a leaf; at rest it closes up to a full square, so neither picture has gaps.
-  vAir=max(smoothstep(.0,.3,arc),smoothstep(.12,.5,near));vCorner=aSeed.x>.5?aCorner:vec2(1.-aCorner.x,aCorner.y);
+  // In the air each piece has a clipped corner; at rest it closes up to a full square, so neither picture has gaps.
+  vAir=max(smoothstep(.0,.3,arc),smoothstep(.12,.5,near));vCorner=aCorner;
   vHome=aHome+(aCorner-.5)*(uS+.6);
   // Seen from behind, the back of the sheet runs the other way.
   vec2 b=aSeed.w>.5?vec2(1.-aCorner.x,aCorner.y):vec2(aCorner.x,1.-aCorner.y);
@@ -40,13 +41,13 @@ const FRAG = `#version 300 es
 precision highp float;
 in vec2 vHome,vText,vCorner;flat in float vFace;in float vTurn;in float vAir;out vec4 o;
 uniform sampler2D uLand,uText;uniform float uR,uSpin,uTilt,uForm,uS,uIn,uPx;
-const vec3 INK=vec3(.122,.247,.933),PAPER=vec3(1.),PALE=vec3(.875,.906,1.),WASH=vec3(.737,.796,1.),BG=vec3(.957,.965,.984);
+const vec3 INK=${GL.ink},PAPER=vec3(1.),PALE=${GL.pale},WASH=${GL.wash},BG=${GL.sheet};
 // One engraved line of a set: t is how thick, 0 to 1.
 float rule(float v,float t){float w=max(fwidth(v),1e-4);float d=abs(fract(v)-.5);float k=smoothstep(t*.5+w*.6,t*.5-w*.6,d);return mix(k,t,smoothstep(.35,.9,w));}
-// Distance to the edge of a square with two opposite corners rounded off, in px.
-float leaf(vec2 q,float r){q-=.5;float k=q.x*q.y>0.?r:0.;vec2 d=abs(q)-.5+k;return -(min(max(d.x,d.y),0.)+length(max(d,0.))-k)*uS;}
+// Distance to the edge of a square with its top right corner clipped by c, in px.
+float tile(vec2 q,float c){vec2 d=.5-abs(q-.5);return min(min(d.x,d.y),(1.-c-q.x+q.y)*.7071)*uS;}
 void main(){
-  float e=leaf(vCorner,.62*vAir);
+  float e=tile(vCorner,.3*vAir);
   float shape=mix(1.,smoothstep(0.,1./uPx,e),step(.01,vAir));
   if(shape<=0.)discard;
   if(vFace<.5){
@@ -103,7 +104,7 @@ export interface Stage {
   marker: HTMLElement;
 }
 
-/** An engraved globe that turns to Bengaluru, is cut into leaves, and is turned over piece by piece into a headline. */
+/** An engraved globe that turns to Bengaluru, is cut into tiles, and is turned over piece by piece into a headline. */
 export async function paperGlobe(canvas: HTMLCanvasElement, stage: Stage): Promise<PaperGlobe> {
   const land = new Image();
   land.src = '/art/land.webp';
