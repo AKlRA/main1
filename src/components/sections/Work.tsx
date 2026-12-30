@@ -1,187 +1,135 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from '@phosphor-icons/react';
-import type { Dial, WheelHandle } from '../../scenes/WorkWheel';
-import { damp, ramp } from '../../scenes/loop';
-import { drawDial } from '../../art/dial';
+import { damp, frameLoop, ramp } from '../../scenes/loop';
 import { projects } from '../../data';
 import { displayUrl } from '../../lib/displayUrl';
 import { useScrollProgress } from '../../motion/useScrollProgress';
 import { useReducedMotion } from '../../hooks/useMediaQuery';
-import { webglAvailable } from '../../lib/webgl';
+import type { Lure } from '../../art/Bender';
 import TransitionLink from '../chrome/TransitionLink';
 import ProjectGrid from './ProjectGrid';
 
 /** One or two of the strongest from each kind of work. */
-const PICK_IDS = [1, 6, 8, 2, 16, 21, 3, 12, 22, 14];
-const picks = PICK_IDS.map((id) => projects.findIndex((p) => p.id === id));
-/** Slots on the wheel; the picks go round twice. */
-const STEP = 18;
-const covers = projects.map((p) => p.cover);
+const PICK_IDS = [1, 6, 8, 2, 16, 21, 3, 12];
+const picks = PICK_IDS.map((id) => projects.find((p) => p.id === id)!);
+/** The title goes first and the way to the rest goes last. */
+const STOPS = picks.length + 2;
+/** The drawing: what the canvas shows, and where her shoulder is in it. */
+const VIEW = { x: 200, y: -190, w: 1290, h: 1470 }, SHOULDER = { x: 712, y: 640 }, REACH = 660;
 
 export default function Work() {
   const root = useRef<HTMLElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const title = useRef<HTMLHeadingElement>(null);
-  const dial = useRef<HTMLCanvasElement>(null);
-  const ball = useRef<HTMLDivElement>(null);
-  const bird = useRef<HTMLCanvasElement>(null);
-  const card = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLOListElement>(null);
-  const more = useRef<HTMLDivElement>(null);
-  const discs = useRef<(HTMLImageElement | null)[]>([]);
-  const handle = useRef<WheelHandle | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const figure = useRef<HTMLCanvasElement>(null);
+  const fallback = useRef<HTMLImageElement>(null);
+  const track = useRef<HTMLOListElement>(null);
+  const dots = useRef<HTMLDivElement>(null);
   const progress = useRef(0);
   const reduced = useReducedMotion();
-  const [plain, setPlain] = useState(false);
-  const still = reduced || plain;
+  useScrollProgress(root, useCallback((p: number) => { progress.current = p; }, []));
 
-  const onProgress = useCallback((p: number) => { progress.current = p; handle.current?.setProgress(p); }, []);
-  useScrollProgress(root, onProgress);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (reduced) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); setReady(true); } }, { rootMargin: '80% 0px' });
+    io.observe(root.current!);
+    return () => io.disconnect();
+  }, [reduced]);
 
   useEffect(() => {
-    if (still) return;
-    let live = true;
-    let stopBird: (() => void) | undefined;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      if (!webglAvailable()) { setPlain(true); return; }
-      const drive = { steps: 0, gait: 1, strike: 0 };
-      Promise.all([import('../../scenes/WorkWheel'), import('../../art/Bender'), import('../../art/animals')]).then(async ([{ workWheel }, { bender }, A]) => {
-        if (!live || !canvas.current) return;
-        const [vx, vy, vw, vh] = A.CRANE_VIEW;
-        let ringSize = 0;
-        let birdSize = 0;
-        let shown = -1;
-        let before = { sel: 0, p: 0 };
-        const onFrame = (d: Dial, dt: number) => {
-          const el = dial.current, b = bird.current, c = card.current, ol = list.current;
-          if (!el || !b || !c || !ol) return;
-          const narrow = window.innerWidth / window.innerHeight < 0.9;
+    if (reduced || !ready) return;
+    const el = stage.current!, cv = figure.current!, items = Array.from(track.current!.children) as HTMLElement[], marks = Array.from(dots.current!.children) as HTMLElement[];
+    const lure: Lure = { x: 1100, y: 130, on: 0 };
+    let live = true, stopArm: (() => void) | undefined;
+    let sel = 0, shown = -1, narrow = false, gap = 1, card = { w: 1, h: 1, x: 0, y: 0 }, fig = { x: 0, y: 0, k: 1 };
+    const stop = frameLoop(el, (dt) => {
+      // Each stop holds for a while, then hands over to the next.
+      const raw = progress.current * (STOPS - 1), at = Math.min(STOPS - 2, Math.floor(raw));
+      sel = damp(sel, at + ramp(0.22, 0.78, raw - at), 8, dt);
+      items.forEach((li, i) => {
+        const q = i - sel, far = Math.abs(q), s = li.style;
+        s.visibility = far > 1.5 ? 'hidden' : 'visible';
+        if (far > 1.5) return;
+        s.transform = `translate3d(${far * far * card.w * 0.12}px, ${q * gap}px, 0) rotate(${q * 5}deg) scale(${1 - far * 0.1})`;
+        s.opacity = String(1 - ramp(0.45, 1.25, far));
+      });
+      const near = Math.round(sel);
+      if (near !== shown) { shown = near; marks.forEach((m, i) => { m.dataset.on = String(i === near - 1); }); items.forEach((li, i) => { li.style.zIndex = i === near ? '1' : '0'; }); }
+      // Her hand carries the card up, lets go halfway, and comes down for the next one.
+      const q = near - sel, off = q * gap;
+      const x = narrow ? card.x + card.w * 0.12 : card.x - card.w / 2 + card.w * 0.03 + q * q * card.w * 0.12;
+      // Under the words at either end, not over them.
+      const low = Math.max(1 - ramp(0, 0.5, sel), 1.25 * ramp(STOPS - 1.5, STOPS - 1, sel));
+      const y = narrow ? card.y + card.h / 2 - 8 + off * 0.7 : card.y + card.h * (0.2 + low * 0.36) + off;
+      lure.x = VIEW.x + (x - fig.x) / fig.k; lure.y = VIEW.y + (y - fig.y) / fig.k; lure.on = 1;
+    }, (w, h) => {
+      narrow = w / h < 0.9;
+      card = narrow ? { w: Math.min(w * 0.88, h * 0.52), h: 0, x: w / 2, y: h * 0.39 } : { w: Math.min(w * 0.42, h * 0.92), h: 0, x: w * 0.71, y: h * 0.45 };
+      card.h = card.w * 0.625;
+      gap = narrow ? h * 0.62 : h * 0.84;
+      const fw = narrow ? Math.min(w * 1.12, h * 0.62, (h - card.y - card.h / 2 - 8) / 0.8) : h * 1.04;
+      const k = fw / VIEW.w, fh = VIEW.h * k;
+      // Stand her where a relaxed arm meets the card.
+      const left = narrow ? Math.min(0, w * 0.46 - (SHOULDER.x - VIEW.x) * k) : Math.min(w * 0.03, card.x - card.w / 2 - (SHOULDER.x - VIEW.x + REACH * 0.8) * k);
+      fig = { x: left, y: h - fh + 2, k };
+      for (const n of [cv, fallback.current!]) { n.style.width = `${fw}px`; n.style.height = `${fh}px`; n.style.transform = `translate3d(${left}px, ${h - fh + 2}px, 0)`; }
+      items.forEach((li) => { li.style.width = `${card.w}px`; li.style.left = `${card.x - card.w / 2}px`; li.style.top = `${card.y - card.h / 2}px`; li.style.setProperty('--h', `${card.h}px`); });
+    });
+    import('../../art/Bender').then(({ bender, muse }) => bender(cv, muse(lure), { mirror: false, reduced: false }))
+      .then((s) => { if (live) { stopArm = s; cv.style.opacity = '1'; } else s(); })
+      .catch(() => { if (live && fallback.current) fallback.current.style.opacity = '1'; });
+    return () => { live = false; stop(); stopArm?.(); };
+  }, [reduced, ready]);
 
-          // The printed dial, which turns with the selection.
-          const size = Math.round(d.outer * 2.24);
-          if (size !== ringSize) { ringSize = size; drawDial(el, size, d.inner / size, d.outer / size); }
-          const grown = ramp(0.25, 1, d.morph);
-          el.style.transform = `translate3d(${d.x - size / 2}px, ${d.y - size / 2}px, 0) rotate(${d.sel * STEP - (1 - grown) * 70}deg) scale(${0.82 + 0.18 * grown})`;
-          el.style.opacity = String(ramp(0.22, 0.5, d.morph));
-
-          // Bare paper under the plates of the globe.
-          const g = ball.current!.style;
-          g.width = g.height = `${d.globe.r * 2}px`;
-          g.transform = `translate3d(${d.globe.x - d.globe.r}px, ${d.globe.y - d.globe.r}px, 0) scale(${1 - ramp(0, 0.55, d.morph)})`;
-
-          // The crane walks on the globe, hops down as it opens, then treads the inside of the wheel.
-          const near = Math.abs(d.sel - Math.round(d.sel));
-          const full = (d.inner * 1.0) / 1010;
-          const small = full * (narrow ? 0.95 : 0.8);
-          const start = small * 1.16;
-          const on = ramp(0.02, 0.26, d.progress);
-          const scale = (start + (small - start) * on) * (1 - d.morph) + full * d.morph;
-          const w = Math.round(full * 1.16 * vw);
-          if (w !== birdSize) { birdSize = w; b.style.width = `${w}px`; b.style.height = `${(w * vh) / vw}px`; }
-          const z = (scale * vw) / w;
-          const floor = d.globe.y - d.globe.r + 3 + (d.y + d.inner - 2 - (d.globe.y - d.globe.r + 3)) * d.morph;
-          const hop = Math.sin(d.morph * Math.PI) * d.inner * 0.16;
-          // Its feet are at 612 in the drawing; on the wheel it stands so the beak just meets the card.
-          const wheelX = d.x + d.inner * 0.93 - (A.CRANE_TIP.x - 612) * full;
-          const bx = d.globe.x + (wheelX - d.globe.x) * d.morph;
-          b.style.transform = `translate3d(${bx - (612 - vx) * scale}px, ${floor - hop - (A.CRANE_FLOOR - vy) * scale}px, 0) scale(${z})`;
-          const moved = d.sel - before.sel;
-          drive.steps += (moved * STEP * (Math.PI / 180) * d.inner) / full / A.CRANE_CYCLE + (1 - d.morph) * (dt * 0.55 + Math.abs(d.progress - before.p) * 26);
-          before = { sel: d.sel, p: d.progress };
-          drive.gait = damp(drive.gait, Math.min(1, (Math.abs(moved) / Math.max(dt, 0.004)) * 1.6 + (1 - d.open)), 9, dt);
-          drive.strike = damp(drive.strike, d.open * (1 - ramp(0.02, 0.2, near)), 11, dt);
-
-          // The picked project, in colour. It turns over like a page to the next one.
-          const now = Math.round(d.sel);
-          if (now !== shown) { shown = now; discs.current.forEach((im, i) => { if (im) im.style.visibility = i === now ? 'inherit' : 'hidden'; }); }
-          const cw = narrow ? Math.min(window.innerWidth - (d.x + d.inner * 0.9) - 14, d.inner * 1.3) : Math.min(d.inner * 1.12, window.innerWidth * 0.2);
-          c.style.width = `${cw}px`;
-          const drop = Math.max(-1, Math.min(1, (d.sel - now) * 2));
-          c.style.transform = `translate3d(${d.x + d.inner * 0.9}px, ${d.y + drop * d.inner * 0.3}px, 0) translateY(-50%) perspective(900px) rotateX(${-drop * 88}deg) scale(${0.6 + 0.4 * d.open})`;
-          c.style.opacity = String(d.open);
-          c.style.visibility = d.open > 0.02 ? 'visible' : 'hidden';
-
-          const t = ramp(0.03, 0.14, d.progress);
-          title.current!.style.opacity = String(1 - t);
-          title.current!.style.transform = `translateY(${-t * 60}px)`;
-
-          const row = narrow ? 74 : Math.min(118, window.innerHeight * (window.innerHeight < 520 ? 0.2 : 0.135));
-          ol.style.visibility = d.open > 0.02 ? 'visible' : 'hidden';
-          ol.style.opacity = String(d.open);
-          Array.from(ol.children).forEach((li, i) => {
-            const q = i - d.sel;
-            const close = Math.max(0, 1 - Math.abs(q));
-            const s = (li as HTMLElement).style;
-            // The list runs with the wheel: the next name comes down from above.
-            s.transform = `translate3d(0, ${-(q * row + Math.max(-1, Math.min(1, q)) * (narrow ? 0 : 22))}px, 0)`;
-            s.opacity = String(Math.max(narrow ? 0 : 0.5, close) * Math.min(1, Math.max(0, (window.innerHeight < 520 ? 1.9 : 2.9) - Math.abs(q))));
-            s.visibility = narrow && Math.abs(q) > 0.9 ? 'hidden' : 'inherit';
-            s.setProperty('--near', String(close));
-          });
-          if (more.current) { more.current.style.opacity = String(d.open); more.current.style.visibility = d.open > 0.02 ? 'visible' : 'hidden'; }
-        };
-        handle.current = workWheel(canvas.current, { covers, picks, onFrame });
-        handle.current.setProgress(progress.current);
-        const stop = await bender(bird.current!, A.crane(drive), { mirror: false, reduced: false });
-        if (live) { stopBird = stop; bird.current!.style.opacity = '1'; } else stop();
-      }).catch(() => live && setPlain(true));
-    }, { rootMargin: '80% 0px' });
-    io.observe(root.current!);
-    return () => { live = false; io.disconnect(); stopBird?.(); handle.current?.dispose(); handle.current = null; };
-  }, [still]);
-
-  /** Bring a project to the front of the wheel, so keyboard users can move through the list. */
+  /** Bring a stop to the front, for the dots and for keyboard users moving through the cards. */
   const bring = (i: number) => {
-    const el = root.current;
-    if (!el || Math.abs(progress.current - (0.47 + (0.5 * i) / (picks.length - 1))) < 0.03) return;
+    const el = root.current!;
     const span = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: el.offsetTop + span * (0.47 + (0.5 * i) / (picks.length - 1)) });
+    if (Math.abs(progress.current * (STOPS - 1) - i) > 0.3) window.scrollTo({ top: el.offsetTop + (span * i) / (STOPS - 1) });
   };
 
-  if (still) {
+  if (reduced) {
     return (
       <section ref={root} id="work" className="wrap py-28">
-        <h2 className="text-title">Selected work</h2>
-        <div className="mt-12"><ProjectGrid items={picks.map((i) => projects[i])} /></div>
+        <h2 className="text-title">Work worth pointing at</h2>
+        <div className="mt-12"><ProjectGrid items={picks} /></div>
         <TransitionLink to="/work" className="btn mt-12">See all {projects.length} projects</TransitionLink>
       </section>
     );
   }
 
   return (
-    <section ref={root} id="work" data-surface="ink" className="relative h-[760vh] bg-ink text-white">
-      <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <h2 ref={title} className="absolute inset-x-(--gutter) top-[calc(var(--nav)+3svh)] flex flex-wrap justify-between text-[clamp(3.2rem,8.2vw,9rem)] leading-none beside:top-[30svh]"><span>Selected </span><span>work</span></h2>
-        <canvas ref={dial} aria-hidden className="absolute left-0 top-0 max-w-none opacity-0" />
-        <div ref={ball} aria-hidden className="absolute left-0 top-0 rounded-full border-[3px] border-white bg-tint outline outline-ink -outline-offset-[6px] [background-image:repeating-linear-gradient(135deg,rgb(31_63_238/0.5)_0_1px,transparent_1px_6px)]" />
-        <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
-        <canvas ref={bird} aria-hidden className="pointer-events-none absolute left-0 top-0 max-w-none origin-top-left opacity-0 transition-opacity duration-500" />
-        <div ref={card} aria-hidden className="invisible absolute left-0 top-0 aspect-[16/10] origin-left border-2 border-white bg-white shadow-[10px_14px_0_rgb(11_18_70/0.35)] outline outline-2 outline-ink">
+    <section ref={root} id="work" data-surface="ink" className="relative bg-ink text-white" style={{ height: `${STOPS * 72}vh` }}>
+      <div ref={stage} className="sticky top-0 h-[100svh] overflow-clip [background-image:radial-gradient(circle,rgb(255_255_255/.34)_1px,transparent_1.6px)] [background-position:calc(var(--u)/2)_calc(var(--u)/2)] bg-size-[var(--u)_var(--u)]">
+        <ol ref={track} className="absolute inset-0">
+          <li className="absolute flex h-(--h) items-center"><h2 className="text-[clamp(2.9rem,6vw,7.4rem)] leading-[0.98]">Work worth pointing at</h2></li>
           {picks.map((p, i) => (
-            <img key={p} ref={(n) => { discs.current[i] = n; }} src={covers[p]} alt="" loading="lazy" className="invisible absolute inset-0 size-full object-cover object-top" />
-          ))}
-        </div>
-
-        <ol ref={list} className="invisible absolute left-(--gutter) right-(--gutter) top-[70svh] beside:left-[66%] beside:right-4 beside:top-1/2">
-          {picks.map((p, i) => {
-            const it = projects[p];
-            return (
-              <li key={it.id} className="absolute left-0 top-0 w-full">
-                <a href={it.link} target="_blank" rel="noopener noreferrer" onFocus={() => bring(i)} className="group relative flex -translate-y-1/2 flex-col items-center text-center beside:items-start beside:text-left">
-                  <span className="origin-left whitespace-nowrap text-[clamp(2.1rem,3.7vw,4.2rem)] font-normal leading-none tracking-[-0.035em]">{it.title}</span>
-                  <span className="flex items-center gap-1.5 whitespace-nowrap text-base above:mt-3 beside:absolute beside:left-1 beside:top-full beside:mt-2" style={{ opacity: 'calc(var(--near) * 2 - 1)' }}>
-                    {it.category}, {displayUrl(it.link)} <ArrowUpRight size={18} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <li key={p.id} className="invisible absolute will-change-transform">
+              <a href={p.link} target="_blank" rel="noopener noreferrer" onFocus={() => bring(i + 1)} className="group relative block">
+                <span className={`block h-(--h) overflow-hidden border-2 border-white bg-white shadow-[14px_18px_0_rgb(11_18_70/0.28)] [--leaf:calc(var(--h)*0.24)] ${i % 2 ? 'leaf-alt' : 'leaf'}`}>
+                  <img src={p.cover} alt="" loading="lazy" className="size-full object-cover object-top transition-transform duration-1000 ease-(--ease-out) group-hover:scale-[1.04]" />
+                </span>
+                <span className="mt-6 flex items-start justify-between gap-6 above:absolute above:inset-x-0 above:bottom-full above:mb-5 above:mt-0 beside:pl-[22%]">
+                  <span>
+                    <span className="block text-[clamp(1.9rem,3.2vw,3.8rem)] leading-none tracking-[-0.035em]">{p.title}</span>
+                    <span className="mt-2 block">{p.category}, {displayUrl(p.link)}</span>
                   </span>
-                </a>
-              </li>
-            );
-          })}
+                  <ArrowUpRight size={34} className="mt-1 shrink-0 transition-transform duration-500 ease-(--ease-out) group-hover:-translate-y-1 group-hover:translate-x-1" />
+                </span>
+              </a>
+            </li>
+          ))}
+          <li className="invisible absolute flex h-(--h) flex-col items-start justify-center gap-8">
+            <p className="text-display">{projects.length - picks.length} more where those came from</p>
+            <TransitionLink to="/work" onFocus={() => bring(STOPS - 1)} className="btn btn-paper">See all {projects.length} projects</TransitionLink>
+          </li>
         </ol>
-
-        <div ref={more} className="invisible absolute inset-x-0 bottom-[max(5svh,1.5rem)] flex justify-center beside:inset-x-auto beside:right-(--gutter)">
-          <TransitionLink to="/work" className="btn btn-paper [@media(max-height:520px)]:min-h-0">See all {projects.length} projects</TransitionLink>
+        <canvas ref={figure} role="img" aria-label="Engraving of a woman whose outstretched hand presents each project and follows your pointer" className="pointer-events-none absolute left-0 top-0 z-10 max-w-none opacity-0 transition-opacity duration-700" />
+        <img ref={fallback} src="/art/muse-still.webp" alt="" loading="lazy" className="pointer-events-none absolute left-0 top-0 z-10 max-w-none opacity-0" />
+        <div ref={dots} role="group" aria-label="Projects" className="absolute right-[calc(var(--gutter)*0.25)] top-1/2 flex -translate-y-1/2 flex-col max-lg:hidden">
+          {picks.map((p, i) => (
+            <button key={p.id} type="button" aria-label={p.title} title={p.title} onClick={() => bring(i + 1)} className="group grid size-9 place-items-center"><span className="size-2.5 rounded-[0_60%] border border-white transition-[scale,background-color] duration-500 ease-(--ease-out) group-hover:bg-white group-data-[on=true]:scale-150 group-data-[on=true]:bg-white" /></button>
+          ))}
         </div>
       </div>
     </section>

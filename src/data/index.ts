@@ -5,8 +5,8 @@ import type { Project, ProcessStep, TeamMember, PricingPlan, Testimonial } from 
 // (Glob patterns must be literals, hence the repetition.)
 const shotSrc = import.meta.glob<string>(['../assets/{main,cafe,soft,port}*.{jpg,png}', '../assets/{zoviq-full,doc,pet,polymind,children,aarogyam,spa,zumba}.png'], { query: '?w=1100&quality=72&format=webp', import: 'default', eager: true });
 const shotSet = import.meta.glob<string>(['../assets/{main,cafe,soft,port}*.{jpg,png}', '../assets/{zoviq-full,doc,pet,polymind,children,aarogyam,spa,zumba}.png'], { query: '?w=560;1100&quality=72&format=webp&as=srcset', import: 'default', eager: true });
-// Top of each page, cropped to one size: the covers on the globe and wheel.
-const coverSrc = import.meta.glob<string>(['../assets/{main,cafe,soft,port}*.{jpg,png}', '../assets/{zoviq-full,doc,pet,polymind,children,aarogyam,spa,zumba}.png'], { query: '?w=640&h=400&fit=cover&position=top&quality=70&format=webp', import: 'default', eager: true });
+// Top of each page, cropped to one size: the covers in the work section and the menu.
+const coverSrc = import.meta.glob<string>(['../assets/{main,cafe,soft,port}*.{jpg,png}', '../assets/{zoviq-full,doc,pet,polymind,children,aarogyam,spa,zumba}.png'], { query: '?w=960&h=600&fit=cover&position=top&quality=70&format=webp', import: 'default', eager: true });
 const shot = (file: string) => ({
   cover: coverSrc[`../assets/${file}`],
   image: shotSrc[`../assets/${file}`],
@@ -241,10 +241,10 @@ export const projects: Project[] = [
 ];
 
 export const processSteps: ProcessStep[] = [
-  { id: 'discover', title: 'Discover', desc: 'We learn your goals, your customers and your technical limits, then agree the scope and a plan.' },
-  { id: 'design', title: 'Design', desc: 'Wireframes first, then a prototype you can click through before any production code is written.' },
-  { id: 'engineer', title: 'Engineer', desc: 'Clean, modular code in React and Node.js, on cloud infrastructure that suits your traffic.' },
-  { id: 'launch', title: 'Launch', desc: 'Released without downtime, secured, tuned for search and ready to grow with you.' },
+  { id: 'discover', title: 'Discover', desc: 'We learn your goals, your customers and your technical limits, then agree the scope, the price and a plan in writing.', parts: ['Goals and users', 'Competitor review', 'Technical limits', 'Site map', 'Fixed scope'], seen: 2 },
+  { id: 'design', title: 'Design', desc: 'Wireframes first, then a prototype you can click through. Nothing goes to production code until you are happy with it.', parts: ['Wireframes', 'Interface design', 'Type and colour', 'Motion', 'Clickable prototype'], seen: 1 },
+  { id: 'engineer', title: 'Engineer', desc: 'Clean, modular code in React and Node.js, AI where it saves real work, and hosting that suits your traffic.', parts: ['Frontend', 'Backend and data', 'AI and automation', 'Integrations', 'Testing', 'Cloud hosting'], seen: 6 },
+  { id: 'launch', title: 'Launch', desc: 'Released without downtime, secured and set up for search. Then we stay: every plan includes three years of maintenance.', parts: ['Release', 'Search setup', 'Security', 'Speed tuning', 'Three years of care'], seen: 16 },
 ];
 
 export const team: TeamMember[] = [

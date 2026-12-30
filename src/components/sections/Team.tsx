@@ -16,9 +16,9 @@ export default function Team() {
         </div>
         <Mosaic src="/art/woman.webp" alt="Bengali woodcut of a woman holding a peacock" cols={5} rows={7} ratio={960 / 1537} className="mt-10 w-[calc(var(--u)*5)] lg:mt-(--nav) max-lg:ml-auto" />
       </div>
-      <ul className="relative mx-(--gutter) mt-(--u) grid sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="relative mx-(--gutter) mt-(--u) grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {team.map((m) => (
-          <li key={m.id} className="group -ml-px -mt-px flex flex-col border border-ink/50 bg-paper">
+          <li key={m.id} className="group leaf even:leaf-alt flex flex-col overflow-hidden border border-ink/50 bg-paper">
             {/* Portraits print in blue and develop to full colour under the pointer. */}
             <div className="relative aspect-[4/5] overflow-hidden bg-ink">
               <img src={m.image} alt={m.name} loading="lazy" className="size-full object-cover opacity-90 mix-blend-screen contrast-110 grayscale" />

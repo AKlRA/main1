@@ -8,7 +8,7 @@ export default function ProjectGrid({ items }: { items: Project[] }) {
       {items.map((p) => (
         <li key={p.id}>
           <a href={p.link} target="_blank" rel="noopener noreferrer" className="group block">
-            <span className="block aspect-[16/10] overflow-hidden bg-wash outline outline-rule">
+            <span className="leaf block aspect-[16/10] overflow-hidden border border-rule bg-wash transition-[border-radius] duration-700 ease-(--ease-out) group-hover:rounded-[var(--leaf)_0]">
               {/* Pointing at a cover scrolls the full page past, like browsing the site. */}
               <img
                 src={p.image}

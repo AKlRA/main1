@@ -1,29 +1,32 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PaperGlobe } from '../../scenes/PaperGlobe';
+import { ENGINE, engine, roll } from '../../art/engine';
 import { damp, ramp } from '../../scenes/loop';
 import { useScrollProgress } from '../../motion/useScrollProgress';
 import { useReducedMotion } from '../../hooks/useMediaQuery';
 import { webglAvailable } from '../../lib/webgl';
 
-const LINES = { wide: ['We refuse to', 'build ordinary.'], narrow: ['We refuse', 'to build', 'ordinary.'] };
-const BODY = 'Detail, motion and speed get the same care as the code underneath. That is how an ambitious brand comes to look like the leader in its field.';
-/** The path under the tortoise: a pattern number, a plain face, or a gap. */
+const LINES = { wide: ['Ordinary does', 'not compute.'], narrow: ['Ordinary', 'does not', 'compute.'] };
+const BODY = 'A template makes you look like everyone else who bought it. We work out what your business needs, then engineer exactly that.';
+/** The path under the machine: its paper tape: a pattern number, a plain face, or a gap. */
 const PATH = [9, 'ink', 13, 'line', 3, 1, 'gap', 17, 'line', 5, 'ink', 4, 'gap', 6, 15, 'line', 0, 'ink', 7, 'line', 16, 2, 'gap', 12] as const;
 
 const unit = (w: number) => w / (w < 1024 ? 8 : 20);
-/** Where everything stands. The drawing is 2040 by 1100 units, with the shell's top at 90 and the feet at 1062. */
+/** 12.97 north, 77.59 east: what the machine works out. */
+const BENGALURU = [1, 2, 9, 7, 7, 7, 5, 9];
+/** Where everything stands. The cup that holds the globe is at the top of the machine. */
 const place = (w: number, h: number) => {
   const small = w / h < 0.9;
   const ground = h - Math.min(unit(w), h * 0.12);
   const width = small ? Math.min(w * 0.94, h * 0.62) : Math.min(w * 0.42, h * 0.68);
-  const k = width / 2040;
-  return { small, ground, width, k, x: w / 2, top: ground - (1062 - 98) * k };
+  const k = width / ENGINE.w;
+  return { small, ground, width, k, x: w / 2, top: ground - (ENGINE.floor - ENGINE.cup - 16) * k };
 };
 
 export default function Statement() {
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const beast = useRef<HTMLCanvasElement>(null);
+  const machine = useRef<HTMLCanvasElement>(null);
   const path = useRef<HTMLDivElement>(null);
   const marker = useRef<HTMLDivElement>(null);
   const after = useRef<HTMLParagraphElement>(null);
@@ -39,18 +42,18 @@ export default function Statement() {
   useEffect(() => {
     if (still) return;
     let live = true;
-    let stopBeast: (() => void) | undefined;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
       if (!webglAvailable()) { setPlain(true); return; }
-      const drive = { steps: 0, hide: 0, look: 0 };
-      let last = 0;
-      let speed = 0;
-      Promise.all([import('../../scenes/PaperGlobe'), import('../../art/Bender'), import('../../art/animals')])
-        .then(async ([{ paperGlobe }, { bender }, { tortoise }]) => {
+      const state = { turn: 0, digits: [0, 3, 1, 4, 1, 5, 9, 2], lift: 1 };
+      let last = 0, speed = 0, tape = 0;
+      import('../../scenes/PaperGlobe')
+        .then(async ({ paperGlobe }) => {
           if (!live) return;
-          const el = beast.current!;
+          await document.fonts.load("500 100px 'Host Grotesk Variable'");
+          const el = machine.current!;
+          const m = engine(el, ['N', 'E']);
           let at = place(1, 1);
           let W = 1;
           const h = await paperGlobe(canvas.current!, {
@@ -60,49 +63,50 @@ export default function Statement() {
               W = w;
               at = place(w, hgt);
               el.style.width = `${at.width}px`;
-              el.style.height = `${(at.width * 1100) / 2040}px`;
-              // The shell's highest point is left of the drawing's middle.
-              el.style.left = `${at.x - 910 * at.k}px`;
-              el.style.top = `${at.ground - 1062 * at.k}px`;
+              el.style.height = `${(at.width * ENGINE.h) / ENGINE.w}px`;
+              el.style.left = `${at.x - ENGINE.x * at.k}px`;
+              el.style.top = `${at.ground - ENGINE.floor * at.k}px`;
+              if (w > 1) { m.size(at.width); m.draw(state); }
               const head = Math.min(Math.max(64, unit(w)), hgt * 0.17) + 14;
-              const text = at.small ? at.top - head - 140 : at.top + 40 * at.k - head - 24;
+              // Once the cup is down, the headline has everything above the gears.
+              const text = at.small ? at.top - head - 140 : at.top + 60 * at.k - head - 24;
               return { x: at.x, top: at.top, r: Math.min((at.top - head) / 1.93, at.width * 0.42), textY: head + text / 2, textH: text };
             },
             onFrame(p, dt) {
-              // It walks on its own, faster while you scroll, and stops to hide when the globe comes apart.
+              // It ticks over on its own, races while you scroll, and works hardest while the globe comes apart.
               const v = Math.abs(p - last) / Math.max(dt, 0.004);
               last = p;
-              const out = 1 - ramp(0.34, 0.41, p) + ramp(0.86, 0.95, p);
-              drive.hide = 1 - out;
-              speed = damp(speed, (1 - ramp(0.3, 0.36, p)) * (0.42 + Math.min(1.1, v * 5)), 5, dt);
-              drive.steps += speed * dt;
-              drive.look = p > 0.8 ? -1.1 : 0;
-              const u = unit(W);
-              // Feet travel 290 drawing units per cycle at the ankle.
-              path.current!.style.transform = `translate3d(${-((drive.steps * 290 * at.k) % (u * PATH.length))}px,0,0)`;
+              const busy = ramp(0.36, 0.46, p) * (1 - ramp(0.74, 0.84, p));
+              speed = damp(speed, 0.28 + Math.min(3, v * 9) + busy * 2.6, 3.4, dt);
+              state.turn += speed * dt;
+              state.lift = 1 - ramp(0.38, 0.5, p);
+              if (p > 0.12) roll(state.digits, BENGALURU, dt * 0.8);
+              else state.digits.forEach((d, i) => { state.digits[i] = (d + dt * speed * (0.25 + ((i * 5) % 8) * 0.22)) % 10; });
+              m.draw(state);
+              tape += speed * dt * 176 * at.k;
+              path.current!.style.transform = `translate3d(${-(tape % (unit(W) * PATH.length))}px,0,0)`;
               const t = ramp(0.8, 0.9, p);
               after.current!.style.opacity = String(t);
               after.current!.style.transform = `translateY(${(1 - t) * 14}px)`;
-              return { dy: Math.sin(drive.steps * Math.PI * 4) * 7 * at.k * (1 - drive.hide) + 178 * at.k * ramp(0.34, 0.41, p) };
+              return { dy: 0 };
             },
           });
           if (!live) { h.dispose(); return; }
+          el.style.opacity = '1';
           handle.current = h;
           h.setProgress(progress.current);
-          const stop = await bender(el, tortoise(drive), { mirror: false, reduced: false });
-          if (live) { stopBeast = stop; el.style.opacity = '1'; } else stop();
         })
         .catch(() => live && setPlain(true));
     }, { rootMargin: '80% 0px' });
     io.observe(root.current!);
-    return () => { live = false; io.disconnect(); stopBeast?.(); handle.current?.dispose(); handle.current = null; };
+    return () => { live = false; io.disconnect(); handle.current?.dispose(); handle.current = null; };
   }, [still]);
 
   if (still) {
     return (
       <section ref={root} id="about" className="joints border-t border-ink/15 px-(--gutter) py-28 text-center">
-        <img src="/art/world-still.webp" alt="" width={1000} height={1040} loading="lazy" className="mx-auto mb-12 w-[min(100%,30rem)]" />
-        <h2 className="mx-auto max-w-[14ch] text-display">We refuse to build ordinary.</h2>
+        <img src="/art/world-still.webp" alt="" width={700} height={1057} loading="lazy" className="mx-auto mb-12 w-[min(100%,24rem)]" />
+        <h2 className="mx-auto max-w-[14ch] text-display">Ordinary does not compute.</h2>
         <p className="mx-auto mt-8 max-w-[52ch] text-lead text-soft">{BODY}</p>
       </section>
     );
@@ -110,7 +114,7 @@ export default function Statement() {
   return (
     <section ref={root} id="about" className="joints relative h-[340vh] border-t border-ink/15">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
-        <h2 className="sr-only">We refuse to build ordinary.</h2>
+        <h2 className="sr-only">Ordinary does not compute.</h2>
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-[min(var(--u),12svh)] overflow-hidden border-t border-ink">
           <div ref={path} className="flex w-max">
             {[...PATH, ...PATH].map((f, i) => (
@@ -118,8 +122,8 @@ export default function Statement() {
             ))}
           </div>
         </div>
-        <canvas ref={beast} aria-hidden className="absolute z-10 opacity-0 transition-opacity duration-500" />
-        {/* Below the tortoise, so the globe rests behind the crown of its shell. */}
+        <canvas ref={machine} aria-hidden className="absolute z-10 opacity-0 transition-opacity duration-500" />
+        {/* Above the machine, so the globe sits in front of its cup. */}
         <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
         <div ref={marker} aria-hidden className="pointer-events-none absolute left-0 top-0 z-20 opacity-0">
           <span className="absolute -left-1.5 -top-1.5 size-3 bg-night ring-4 ring-white" />

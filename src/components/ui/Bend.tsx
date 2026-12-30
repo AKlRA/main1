@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useReducedMotion } from '../../hooks/useMediaQuery';
 
-/** A drawing whose arm or trunk follows the pointer. If WebGL is missing, the picture passed as still is shown instead. */
-export default function Bend({ figure, label, className = '' }: { figure: 'apollo' | 'elephant'; label: string; className?: string }) {
+/** A drawing whose arm follows the pointer. If WebGL is missing, the picture passed as still is shown instead. */
+export default function Bend({ figure, label, className = '' }: { figure: 'apollo' | 'iron'; label: string; className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
   useEffect(() => {
@@ -13,10 +13,10 @@ export default function Bend({ figure, label, className = '' }: { figure: 'apoll
       if (!e.isIntersecting) return;
       io.disconnect();
       import('../../art/Bender')
-        .then(({ bender, APOLLO, ELEPHANT }) => {
+        .then(({ bender, APOLLO, IRON }) => {
           if (!live) return;
           const o = { mirror: true, reduced };
-          return figure === 'apollo' ? bender(el, APOLLO, o) : bender(el, ELEPHANT, o);
+          return figure === 'apollo' ? bender(el, APOLLO, o) : bender(el, IRON, o);
         })
         .then((s) => { if (live) stop = s; else s?.(); el.style.opacity = '1'; })
         .catch(() => { if (live) { el.style.opacity = '1'; el.style.background = `url(/art/${figure}-still.webp) center / 100% 100%`; } });

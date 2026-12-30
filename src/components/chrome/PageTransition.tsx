@@ -10,7 +10,7 @@ const COLS = 8;
 const ROWS = 5;
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 
-/** Route changes lay blue tiles over the old page and lift them off the new one. Same-page links just scroll. */
+/** Route changes grow blue leaves over the old page until they close up, then shrink them off the new one. Same-page links just scroll. */
 export function PageTransitionProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -44,11 +44,10 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       gsap
         .timeline({ onComplete: () => { busy.current = false; } })
         .set(sheet.current, { display: 'grid' })
-        .fromTo(tiles, { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1.01, duration: 0.42, ease: 'ax.inOut', stagger: { ...stagger, from: 'start' } })
+        .fromTo(tiles, { scale: 0, borderRadius: '0% 62% 0% 62%' }, { scale: 1.01, borderRadius: '0% 0% 0% 0%', duration: 0.6, ease: 'ax.inOut', stagger: { ...stagger, from: 'start' } })
         .add(() => { flushSync(() => navigate(href)); void nextFrame().then(land); })
         .add(land, '+=0.18')
-        .set(tiles, { transformOrigin: '100% 50%' })
-        .to(tiles, { scaleX: 0, duration: 0.42, ease: 'ax.inOut', stagger: { ...stagger, from: 'start' } })
+        .to(tiles, { scale: 0, borderRadius: '62% 0% 62% 0%', duration: 0.6, ease: 'ax.inOut', stagger: { ...stagger, from: 'start' } })
         .set(sheet.current, { display: 'none' });
     },
     [navigate, pathname, reduce, scrollTo],

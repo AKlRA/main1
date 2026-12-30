@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { Check, Minus } from '@phosphor-icons/react';
 import { pricingPlans } from '../../data';
 import { comparisonData, faqData, type PlanId, type Tier } from '../../data/pricing';
-import Crawl from '../ui/Crawl';
+import Calculator from '../ui/Calculator';
 import Tiles, { type Cell } from '../ui/Tiles';
 import { openQuote } from '../../data/contact';
 
 const WIDE: Cell[] = [[18, 1, 5], [19, 2, 'line'], [17, 2, 'line'], [19, 4, 'ink'], [18, 5, 3], [11, 2, 'line'], [12, 1, 9], [0, 4, 13], [0, 5, 'line'], [11, 5, 'ink']];
 const SMALL: Cell[] = [];
-const scale = (w: number) => Math.min(0.5, w * 0.00024);
+/** What the machine shows for each plan, in rupees. */
+const FROM: Record<string, number> = { landing: 20000, custom: 45000, software: 0 };
 
 const PLANS: { id: PlanId; short: string }[] = [{ id: 'landing', short: 'Landing page' }, { id: 'custom', short: 'Custom website' }, { id: 'software', short: 'Software and CRM' }];
 
@@ -19,20 +20,21 @@ function Cell({ text, status }: { text: string; status: Tier }) {
 
 export default function Pricing() {
   const [shown, setShown] = useState<PlanId>('custom');
+  const [sum, setSum] = useState(FROM.landing);
   return (
     <div className="joints relative overflow-clip px-(--gutter) pb-(--u)">
       <Tiles cells={WIDE} small={SMALL} />
-      <div className="relative -mx-(--gutter) px-(--gutter) pt-[calc(var(--nav)+var(--u))] lg:h-[calc(var(--u)*7)]">
-      <Crawl creature="crab" scale={scale} home={[0.75, 0.62]} walk={[[0.76, 0.6], [0.62, 0.66], [0.86, 0.55]]} className="max-lg:hidden" />
+      <div className="relative -mx-(--gutter) flex flex-col px-(--gutter) pt-[calc(var(--nav)+var(--u))] lg:block lg:h-[calc(var(--u)*7)]">
+      <Calculator value={sum} className="aspect-[2040/1100] w-full max-lg:order-last max-lg:mt-8 lg:absolute lg:bottom-[calc(var(--u)*-0.18)] lg:right-[calc(var(--u)*0.6)] lg:w-[calc(var(--u)*10)]" />
       <div className="relative lg:ml-(--u)">
-      <h1 className="max-w-[13ch] text-display">Pay once and own what we build</h1>
+      <h1 className="max-w-[13ch] text-display">Pay once. <br />Own everything.</h1>
       <p className="mt-7 max-w-[50ch] text-lead text-soft">One fixed price for the project and no subscription to us afterwards. Every plan includes three years of free maintenance.</p>
       </div>
       </div>
 
-      <ul className="relative mt-10 grid gap-px bg-ink/50 outline outline-ink/50 lg:mt-0 lg:grid-cols-3">
+      <ul className="relative mt-10 grid gap-3 lg:mt-0 lg:grid-cols-3">
         {pricingPlans.map((p) => (
-          <li key={p.id} data-surface={p.recommended ? 'ink' : undefined} className={`flex flex-col p-7 lg:p-10 ${p.recommended ? 'bg-ink text-white' : 'bg-paper'}`}>
+          <li key={p.id} data-surface={p.recommended ? 'ink' : undefined} onPointerEnter={() => setSum(FROM[p.id])} onFocus={() => setSum(FROM[p.id])} className={`leaf even:leaf-alt flex flex-col border border-ink/50 p-7 lg:p-10 ${p.recommended ? 'bg-ink text-white' : 'bg-paper'}`}>
             <h2 className="text-head">{p.name}</h2>
             <p className="tabular mt-6 text-[clamp(1.9rem,2.7vw,2.75rem)] leading-tight tracking-[-0.035em]">{p.price}</p>
             <p className={`tabular min-h-7 ${p.recommended ? '' : 'text-soft'}`}>{p.originalPrice && <>Usually <s>{p.originalPrice}</s></>}</p>

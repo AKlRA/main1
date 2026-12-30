@@ -11,7 +11,7 @@ const put = (el: HTMLElement, face: Face) => {
   el.style.backgroundPosition = typeof face === 'number' ? `${((face % 6) / 5) * 100}% ${(Math.floor(face / 6) / 2) * 100}%` : '';
 };
 
-/** Loose tiles that lay themselves down, then keep turning over: now and then on their own, and under the pointer. */
+/** Loose leaves that lay themselves down, then keep turning over: now and then on their own, and under the pointer. */
 export default function Tiles({ cells, small, className = '' }: { cells: Cell[]; small?: Cell[]; className?: string }) {
   return (
     <>
@@ -38,11 +38,12 @@ function Field({ cells, className }: { cells: Cell[]; className: string }) {
       busy.add(i);
       const now = faces[i];
       const next: Face = typeof now === 'number' ? (Math.random() < 0.7 ? (now + 1 + Math.floor(Math.random() * (ART - 1))) % ART : 'line') : typeof home === 'number' ? home : now === home ? Math.floor(Math.random() * ART) : home;
-      const axis = Math.random() < 0.5 ? 'X' : 'Y';
-      tiles[i].animate([{ transform: 'none' }, { transform: `perspective(600px) rotate${axis}(90deg)` }], { duration: 190, easing: 'ease-in' }).finished.then(() => {
+      // Folds along the line between its two points, so the outline stays a leaf all the way over.
+      const lean = i % 2 ? '1, 1' : '1, -1';
+      tiles[i].animate([{ transform: `perspective(700px) rotate3d(${lean}, 0, 0deg)` }, { transform: `perspective(700px) rotate3d(${lean}, 0, 90deg)` }], { duration: 260, easing: 'cubic-bezier(.5,0,.9,.6)' }).finished.then(() => {
         faces[i] = next;
         put(tiles[i], next);
-        return tiles[i].animate([{ transform: `perspective(600px) rotate${axis}(-90deg)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.23,1,.32,1)' }).finished;
+        return tiles[i].animate([{ transform: `perspective(700px) rotate3d(${lean}, 0, -90deg)` }, { transform: `perspective(700px) rotate3d(${lean}, 0, 0deg)` }], { duration: 620, easing: 'cubic-bezier(.16,1,.3,1)' }).finished;
       }).then(() => busy.delete(i), () => {});
     };
     let timer = 0;
@@ -54,7 +55,7 @@ function Field({ cells, className }: { cells: Cell[]; className: string }) {
       if (!e.isIntersecting) return;
       if (!laid) {
         laid = true;
-        tiles.forEach((t, i) => { t.style.scale = ''; t.animate([{ scale: 0 }, { scale: 1 }], { duration: 520, delay: 80 + ((i * 7) % tiles.length) * 38, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' }); });
+        tiles.forEach((t, i) => { t.style.scale = ''; t.animate([{ scale: 0, rotate: '-90deg' }, { scale: 1, rotate: '0deg' }], { duration: 900, delay: 80 + ((i * 7) % tiles.length) * 38, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }); });
       }
       timer = window.setTimeout(loop, 1600);
     }, { rootMargin: '-8% 0px' });

@@ -149,7 +149,7 @@ export default function QuoteModal() {
             aria-modal="true"
             aria-labelledby={titleId}
             {...panelMotion}
-            className="relative flex max-h-[92svh] w-full flex-col overflow-hidden bg-white md:max-w-2xl"
+            className="relative flex max-h-[92svh] w-full flex-col overflow-hidden rounded-tr-[2.5rem] bg-white md:max-w-2xl md:rounded-bl-[2.5rem]"
             style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
           >
             <header className="flex items-start justify-between gap-6 px-6 pb-5 pt-5 md:px-9 md:pt-9">
@@ -210,7 +210,7 @@ export default function QuoteModal() {
                             type="button"
                             aria-pressed={on}
                             onClick={() => setService(svc)}
-                            className={`min-h-11 px-4 transition-colors duration-200 ${
+                            className={`min-h-11 rounded-[0_1rem] px-4 transition-colors even:rounded-[1rem_0] duration-200 ${
                               on ? 'bg-ink text-white' : 'text-ink outline outline-tint hover:bg-wash'
                             }`}
                           >

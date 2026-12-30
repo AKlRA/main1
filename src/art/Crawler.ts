@@ -1,5 +1,6 @@
 import type { Limb, Rig } from './rigs';
 import { damp, frameLoop } from '../scenes/loop';
+import { glitcher } from './glitch';
 
 type V = { x: number; y: number };
 const ang = (a: V, b: V) => Math.atan2(b.y - a.y, b.x - a.x);
@@ -25,12 +26,15 @@ export interface CrawlerOptions {
   /** Places it strolls between when there is no pointer to chase. */
   walk: [number, number][];
   reduced: boolean;
+  /** Called when someone clicks it. It breaks up, then comes back somewhere else. */
+  onFix?: () => void;
 }
 
 /** A flat paper cut-out with jointed limbs. It scuttles after the pointer on planted feet and reaches for it. */
 export function crawler(canvas: HTMLCanvasElement, host: HTMLElement, rig: Rig, opts: CrawlerOptions) {
   const ctx = canvas.getContext('2d')!;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const fx = glitcher(canvas, dpr);
   const img = new Image();
   let ready = false;
   img.onload = () => { ready = true; if (opts.reduced) requestAnimationFrame(() => draw()); };
@@ -57,6 +61,8 @@ export function crawler(canvas: HTMLCanvasElement, host: HTMLElement, rig: Rig, 
   let wait = 0;
   let pointer: V | null = null;
   let placed = false;
+  /** Seconds it ignores the pointer for after being fixed. */
+  let rested = 0;
 
   const toWorld = (p: V): V => {
     const x = (p.x - C.x) * s, y = (p.y - C.y) * s, c = Math.cos(th), n = Math.sin(th);
@@ -85,10 +91,11 @@ export function crawler(canvas: HTMLCanvasElement, host: HTMLElement, rig: Rig, 
     ctx.drawImage(img, q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[7]);
   };
   const hinge = (h: Rig['hinges'][number], i: number) => {
-    const a = h.bone ? -pinch * h.amount * 1.6 + Math.sin(time * 1.7) * 0.03 : Math.sin(time * (1.5 + i * 0.2) + i * 2) * h.amount * 0.6 - spin * h.amount * 1.4;
+    const a = h.bite ? h.bite * ((pinch - 0.35) * h.amount + Math.sin(time * 1.7) * 0.05) : Math.sin(time * (1.5 + i * 0.2) + i * 2) * h.amount * 0.6 - spin * h.amount * 1.4;
     ctx.save();
     ctx.translate(h.at[0], h.at[1]); ctx.rotate(a); ctx.translate(-h.at[0], -h.at[1]);
     part(h.part);
+    rig.hinges.forEach((c, k) => c.bone === h.part && hinge(c, k));
     ctx.restore();
   };
 
@@ -113,7 +120,7 @@ export function crawler(canvas: HTMLCanvasElement, host: HTMLElement, rig: Rig, 
       });
       for (let i = 1; i < pts.length; i++) {
         const a = pts[i - 1], b = pts[i], c = pts[Math.min(i + 1, pts.length - 1)], o = pts[Math.max(i - 2, 0)];
-        ctx.lineWidth = 5.2 - (i / pts.length) * 3.2;
+        ctx.lineWidth = (5.2 - (i / pts.length) * 3.2) * (rig.span / 900);
         ctx.beginPath(); ctx.moveTo(a[0], a[1]);
         ctx.bezierCurveTo(a[0] + (b[0] - o[0]) / 6, a[1] + (b[1] - o[1]) / 6, b[0] - (c[0] - a[0]) / 6, b[1] - (c[1] - a[1]) / 6, b[0], b[1]);
         ctx.stroke();
@@ -130,14 +137,23 @@ export function crawler(canvas: HTMLCanvasElement, host: HTMLElement, rig: Rig, 
     limbs.forEach(drawLimb);
     rig.hinges.forEach((h, i) => h.under && hinge(h, i));
     part('body');
+    fx.apply();
   };
 
   const frame = (dt: number) => {
     if (!ready || !placed) return;
     time += dt;
+    if (fx.gone()) {
+      // It comes back at the stop furthest from where it was.
+      const far = opts.walk.map(([x, y]) => ({ x: x * W, y: y * H })).sort((a, b) => Math.hypot(b.x - pos.x, b.y - pos.y) - Math.hypot(a.x - pos.x, a.y - pos.y))[0];
+      pos.x = far.x; pos.y = far.y; vel.x = vel.y = 0; rested = 1.6;
+      plant();
+      fx.back();
+    }
+    rested = Math.max(0, rested - dt);
     // What it is after: the pointer if it is over the section, otherwise the next spot on its walk.
     let goal: V;
-    if (pointer) goal = pointer;
+    if (pointer && !rested) goal = pointer;
     else {
       const [x, y] = opts.walk[stroll % opts.walk.length];
       goal = { x: x * W, y: y * H };
@@ -190,6 +206,7 @@ export function crawler(canvas: HTMLCanvasElement, host: HTMLElement, rig: Rig, 
       }
       reach(l, toLocal(t), 0.35);
     });
+    fx.step(dt, pointer && d < near * 1.5 ? 1 : 0);
     draw();
     canvas.style.transform = `translate3d(${pos.x - half}px, ${pos.y - half}px, 0)`;
   };
@@ -220,13 +237,18 @@ export function crawler(canvas: HTMLCanvasElement, host: HTMLElement, rig: Rig, 
   };
   const move = (e: PointerEvent) => { if (e.pointerType !== 'touch' || e.type === 'pointerdown') { last = e; locate(); } };
   window.addEventListener('pointermove', move, { passive: true });
-  window.addEventListener('pointerdown', move, { passive: true });
+  const down = (e: PointerEvent) => {
+    move(e);
+    const b = host.getBoundingClientRect();
+    if (opts.onFix && !fx.busy() && Math.hypot(e.clientX - b.left - pos.x, e.clientY - b.top - pos.y) < rig.span * s * 0.42) { fx.smash(); opts.onFix(); }
+  };
+  window.addEventListener('pointerdown', down, { passive: true });
   window.addEventListener('scroll', locate, { passive: true });
   const stop = frameLoop(host, frame, size);
   return () => {
     stop();
     window.removeEventListener('pointermove', move);
-    window.removeEventListener('pointerdown', move);
+    window.removeEventListener('pointerdown', down);
     window.removeEventListener('scroll', locate);
   };
 }

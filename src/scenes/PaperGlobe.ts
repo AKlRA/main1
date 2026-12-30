@@ -7,7 +7,7 @@ const VERT = `#version 300 es
 precision highp float;
 in vec2 aCorner;in vec2 aHome;in vec2 aDest;in vec4 aSeed;
 uniform vec2 uView,uCentre,uPointer;uniform float uS,uForm,uTime;
-out vec2 vHome,vText,vUv;flat out float vFace;out float vTurn;
+out vec2 vHome,vText,vCorner;flat out float vFace;out float vTurn;out float vAir;
 void main(){
   float d=aSeed.x*.34+clamp(.5-aHome.y*.0009,0.,1.)*.2;
   float m=smoothstep(d,d+.46,uForm);
@@ -28,26 +28,33 @@ void main(){
   f=mat2(cos(rz),sin(rz),-sin(rz),cos(rz))*f;
   vec2 p=c+f;
   vFace=step(0.,ct);vTurn=abs(ct);
+  // In the air each piece is a leaf; at rest it closes up to a full square, so neither picture has gaps.
+  vAir=max(smoothstep(.0,.3,arc),smoothstep(.12,.5,near));vCorner=aSeed.x>.5?aCorner:vec2(1.-aCorner.x,aCorner.y);
   vHome=aHome+(aCorner-.5)*(uS+.6);
   // Seen from behind, the back of the sheet runs the other way.
   vec2 b=aSeed.w>.5?vec2(1.-aCorner.x,aCorner.y):vec2(aCorner.x,1.-aCorner.y);
-  vUv=b;vText=(aDest+(b-.5)*uS)/uView;
+  vText=(aDest+(b-.5)*uS)/uView;
   gl_Position=vec4(p.x/uView.x*2.-1.,1.-p.y/uView.y*2.,0.,1.);
 }`;
 const FRAG = `#version 300 es
 precision highp float;
-in vec2 vHome,vText,vUv;flat in float vFace;in float vTurn;out vec4 o;
+in vec2 vHome,vText,vCorner;flat in float vFace;in float vTurn;in float vAir;out vec4 o;
 uniform sampler2D uLand,uText;uniform float uR,uSpin,uTilt,uForm,uS,uIn,uPx;
 const vec3 INK=vec3(.122,.247,.933),PAPER=vec3(1.),PALE=vec3(.875,.906,1.),WASH=vec3(.737,.796,1.),BG=vec3(.957,.965,.984);
 // One engraved line of a set: t is how thick, 0 to 1.
 float rule(float v,float t){float w=max(fwidth(v),1e-4);float d=abs(fract(v)-.5);float k=smoothstep(t*.5+w*.6,t*.5-w*.6,d);return mix(k,t,smoothstep(.35,.9,w));}
+// Distance to the edge of a square with two opposite corners rounded off, in px.
+float leaf(vec2 q,float r){q-=.5;float k=q.x*q.y>0.?r:0.;vec2 d=abs(q)-.5+k;return -(min(max(d.x,d.y),0.)+length(max(d,0.))-k)*uS;}
 void main(){
+  float e=leaf(vCorner,.62*vAir);
+  float shape=mix(1.,smoothstep(0.,1./uPx,e),step(.01,vAir));
+  if(shape<=0.)discard;
   if(vFace<.5){
     float t=texture(uText,vText).a;
-    float e=min(min(vUv.x,1.-vUv.x),min(vUv.y,1.-vUv.y))*uS;
     vec3 c=mix(BG,INK,t);
-    c=mix(c,INK,(1.-smoothstep(.4,1.2,e))*.42);
-    o=vec4(mix(c*.86,c,vTurn),1.);return;
+    c=mix(c,INK,(1.-smoothstep(.6,1.5,e))*.7*vAir);
+    float solid=max(t,smoothstep(0.,.1,vAir));
+    o=vec4(mix(c*.86,c,vTurn),1.)*solid*shape;return;
   }
   vec2 p=vec2(vHome.x,-vHome.y)/uR;float r=length(p);
   float edge=smoothstep(1.,1.-1.4/(uR*uPx),r);
@@ -78,9 +85,9 @@ void main(){
   c=mix(c,INK,coast);
   c=mix(c,INK,smoothstep(1.-3.6/uR,1.-2.2/uR,r));
   // Once the scissors start, the cuts show.
-  float cut=min(min(vUv.x,1.-vUv.x),min(vUv.y,1.-vUv.y))*uS;
+  float cut=e;
   c=mix(c,PAPER,(1.-smoothstep(.4,1.3,cut))*smoothstep(0.,.03,uForm)*.9);
-  o=vec4(mix(c*.86,c,vTurn),1.)*edge*uIn;
+  o=vec4(mix(c*.86,c,vTurn),1.)*edge*uIn*shape;
 }`;
 
 export interface PaperGlobe {
@@ -96,7 +103,7 @@ export interface Stage {
   marker: HTMLElement;
 }
 
-/** An engraved globe that turns to Bengaluru, is cut into squares, and is turned over square by square into a headline. */
+/** An engraved globe that turns to Bengaluru, is cut into leaves, and is turned over piece by piece into a headline. */
 export async function paperGlobe(canvas: HTMLCanvasElement, stage: Stage): Promise<PaperGlobe> {
   const land = new Image();
   land.src = '/art/land.webp';

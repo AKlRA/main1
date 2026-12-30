@@ -34,14 +34,14 @@ export default function Navbar() {
   return (
     <>
       <header className="pointer-events-none fixed inset-x-0 top-0 flex items-start justify-between" style={{ zIndex: 'calc(var(--z-menu) + 1)' }}>
-        <TransitionLink to="/" onClick={close} aria-label="Axoraa, home" className="pointer-events-auto grid size-(--nav) place-items-center bg-ink text-white outline-offset-[-6px] transition-colors duration-300 hover:bg-night">
+        <TransitionLink to="/" onClick={close} aria-label="Axoraa, home" className="pointer-events-auto grid size-(--nav) place-items-center rounded-[0_0_38%_0] bg-ink text-white outline-offset-[-6px] transition-colors duration-300 hover:bg-night">
           <Mark className="size-[46%]" />
         </TransitionLink>
         <nav aria-label="Primary" className="pointer-events-auto flex">
-          <button ref={toggle} type="button" onClick={() => setOpenOn(open ? null : pathname)} aria-expanded={open} aria-controls="menu" className="btn btn-night h-(--nav) min-w-28 outline-offset-[-6px] lg:min-w-[calc(var(--u)*2)]">
+          <button ref={toggle} type="button" onClick={() => setOpenOn(open ? null : pathname)} aria-expanded={open} aria-controls="menu" className="btn btn-night h-(--nav) min-h-0 min-w-28 outline-offset-[-6px] lg:min-w-[calc(var(--u)*2)]">
             {open ? 'Close' : 'Menu'}
           </button>
-          <button type="button" onClick={() => { close(); openQuote(); }} className="btn btn-line h-(--nav) min-w-28 outline-offset-[-6px] lg:min-w-[calc(var(--u)*2)]">Get a quote</button>
+          <button type="button" onClick={() => { close(); openQuote(); }} className="btn btn-line h-(--nav) min-h-0 min-w-28 outline-offset-[-6px] lg:min-w-[calc(var(--u)*2)]">Get a quote</button>
         </nav>
       </header>
 
@@ -51,7 +51,7 @@ export default function Navbar() {
         data-lenis-prevent
         inert={!open}
         className={`fixed inset-0 overflow-y-auto bg-night text-white transition-[clip-path,visibility] duration-600 ease-(--ease-in-out) ${open ? 'visible [clip-path:inset(0)]' : 'invisible [clip-path:inset(0_0_100%_0)]'}`}
-        style={{ zIndex: 'var(--z-menu)', backgroundImage: 'linear-gradient(to right, rgb(255 255 255 / .045) 1px, transparent 1px), linear-gradient(to bottom, rgb(255 255 255 / .045) 1px, transparent 1px)', backgroundSize: 'var(--u) var(--u)' }}
+        style={{ zIndex: 'var(--z-menu)', backgroundImage: 'radial-gradient(circle, rgb(255 255 255 / .22) 1px, transparent 1.6px)', backgroundSize: 'var(--u) var(--u)' }}
       >
         <div className="flex min-h-full flex-col justify-between gap-10 px-(--gutter) pb-8 pt-[calc(var(--nav)+var(--u)/2)]">
           <div className="grid items-start gap-(--u) lg:grid-cols-[calc(var(--u)*8)_1fr]">
@@ -76,7 +76,7 @@ export default function Navbar() {
                 <div className={`film flex w-max ${open ? '' : '[animation-play-state:paused]'}`}>
                   {[...FILM, ...FILM].map((p, i) => (
                     <figure key={i} className="w-[calc(var(--u)*4)] shrink-0">
-                      <img src={p.cover} alt="" loading="lazy" className="aspect-square w-full object-cover object-top grayscale" />
+                      <img src={p.cover} alt="" loading="lazy" className="leaf aspect-square w-full object-cover object-top grayscale" />
                       <figcaption className="border-l border-white/30 px-2 pt-2 text-sm text-white/75">{p.title}</figcaption>
                     </figure>
                   ))}

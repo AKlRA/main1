@@ -2,13 +2,13 @@ import { useEffect, useRef } from 'react';
 import { useReducedMotion } from '../../hooks/useMediaQuery';
 import type { CrawlerOptions } from '../../art/Crawler';
 
-type Props = Omit<CrawlerOptions, 'reduced'> & { creature: 'crab' | 'beetle'; className?: string };
+type Props = Omit<CrawlerOptions, 'reduced'> & { creature: 'bug' | 'beetle'; className?: string };
 
 /** Lets a creature loose in the nearest positioned parent. Pass stable options. */
-export default function Crawl({ creature, scale, home, walk, className = '' }: Props) {
+export default function Crawl({ creature, scale, home, walk, onFix, className = '' }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const opts = useRef({ scale, home, walk });
+  const opts = useRef({ scale, home, walk, onFix });
   const reduced = useReducedMotion();
   useEffect(() => {
     let live = true;
@@ -17,7 +17,7 @@ export default function Crawl({ creature, scale, home, walk, className = '' }: P
       if (!e.isIntersecting) return;
       io.disconnect();
       Promise.all([import('../../art/Crawler'), import('../../art/rigs')]).then(([{ crawler }, rigs]) => {
-        if (live) stop = crawler(canvas.current!, host.current!, creature === 'crab' ? rigs.CRAB : rigs.BEETLE, { ...opts.current, reduced });
+        if (live) stop = crawler(canvas.current!, host.current!, creature === 'bug' ? rigs.BUG : rigs.BEETLE, { ...opts.current, reduced });
       }).catch(() => {});
     }, { rootMargin: '50% 0px' });
     io.observe(host.current!);

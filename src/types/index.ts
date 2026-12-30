@@ -14,6 +14,10 @@ export interface ProcessStep {
   id: string;
   title: string;
   desc: string;
+  /** What happens in this stage. */
+  parts: string[];
+  /** A project to look at, by id. */
+  seen: number;
 }
 
 export interface TeamMember {

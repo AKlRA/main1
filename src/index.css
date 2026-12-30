@@ -1,7 +1,7 @@
 @import "@fontsource-variable/host-grotesk/wght.css";
 @import "tailwindcss";
 
-/* The work wheel sits beside its list on wide screens and above it on tall ones (0.9 matches WorkWheel.ts). */
+/* The big scenes sit side by side on wide screens and stack on tall ones (0.9 matches Work.tsx and Statement.tsx). */
 @custom-variant beside (@media (min-aspect-ratio: 9/10));
 @custom-variant above (@media (max-aspect-ratio: 9/10));
 
@@ -40,7 +40,8 @@
   --z-modal: 70;
   --z-curtain: 80;
   --z-skip: 100;
-  /* The page is laid on tiles: 20 across, or 8 on a phone. */
+  /* The page is laid on a grid: 20 across, or 8 on a phone. Everything on it has the same shape, a leaf: two opposite corners rounded, two sharp. */
+  --leaf: calc(var(--u) * 0.62);
   --u: 5vw;
   --gutter: var(--u);
   --nav: max(var(--u), 3.75rem);
@@ -99,11 +100,12 @@
   /* Room for descenders inside the line masks. */
   .hero-title > div { padding-bottom: 0.14em; margin-bottom: -0.14em; }
 
-  /* Buttons are tiles too: the filled one is labelled top left, the outlined one bottom right. */
+  /* Buttons are leaves too: the filled one is labelled top left, the outlined one bottom right. They lean opposite ways, so a pair reads as one shape. */
   .btn {
     --from: var(--color-ink);
     --to: var(--color-night);
     position: relative;
+    border-radius: 0 clamp(1.4rem, calc(var(--u) * 0.42), 2.4rem);
     display: inline-flex;
     align-items: flex-start;
     justify-content: flex-start;
@@ -118,7 +120,7 @@
     transition: background-position 420ms var(--ease-out), color 220ms var(--ease-out);
     &:disabled { opacity: 0.6; cursor: progress; }
   }
-  .btn-line { --from: #fff; --to: var(--color-ink); align-items: flex-end; justify-content: flex-end; text-align: right; color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
+  .btn-line { border-radius: clamp(1.4rem, calc(var(--u) * 0.42), 2.4rem) 0; --from: #fff; --to: var(--color-ink); align-items: flex-end; justify-content: flex-end; text-align: right; color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
   .btn-paper { --from: #fff; --to: var(--color-night); align-items: flex-end; justify-content: flex-end; color: var(--color-ink); }
   .btn-night { --from: var(--color-night); --to: var(--color-ink); }
   @media (hover: hover) and (pointer: fine) {
@@ -126,14 +128,19 @@
     .btn-line:hover, .btn-paper:hover { color: #fff; }
   }
 
-  /* Faint tile joints under every section. */
+  /* A faint point at every crossing of the grid. */
   .joints {
-    background-image: linear-gradient(to right, rgb(31 63 238 / 0.07) 1px, transparent 1px), linear-gradient(to bottom, rgb(31 63 238 / 0.07) 1px, transparent 1px);
+    background-image: radial-gradient(circle, rgb(31 63 238 / 0.3) 1px, transparent 1.6px);
     background-size: var(--u) var(--u);
+    background-position: calc(var(--u) / 2) calc(var(--u) / 2);
   }
-  .joints-up { background-position: 0 100%; }
+  .joints-up { background-position: calc(var(--u) / 2) calc(100% + var(--u) / 2); }
 
-  .tile { position: absolute; width: var(--u); height: var(--u); backface-visibility: hidden; }
+  .leaf { border-radius: 0 var(--leaf); }
+  .leaf-alt { border-radius: var(--leaf) 0; }
+
+  .tile { position: absolute; width: var(--u); height: var(--u); backface-visibility: hidden; border-radius: 0 var(--leaf); }
+  .tile:nth-child(even) { border-radius: var(--leaf) 0; }
   .tile-ink { background: var(--color-ink); }
   .tile-night { background: var(--color-night); }
   .tile-line { background: var(--color-paper); box-shadow: inset 0 0 0 1px rgb(31 63 238 / 0.55); }
@@ -161,3 +168,31 @@
 
 .film { animation: film 46s linear infinite; }
 @keyframes film { to { transform: translateX(-50%); } }
+
+/* Process: the box around the picked stage, the lines that branch from it, and the words that follow. */
+.pick i { position: absolute; width: 5px; height: 5px; background: var(--color-ink); }
+.pick i:nth-child(1) { left: -3px; top: -3px; }
+.pick i:nth-child(2) { right: -3px; top: -3px; }
+.pick i:nth-child(3) { left: -3px; bottom: -3px; }
+.pick i:nth-child(4) { right: -3px; bottom: -3px; }
+.branches path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 620ms var(--ease-in-out) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.branch-names li { opacity: 0; translate: -8px -50%; animation: name 520ms var(--ease-out) forwards; }
+@keyframes name { to { opacity: 1; translate: 0 -50%; } }
+.stage-text > * { animation: rise 760ms var(--ease-out) backwards; }
+.stage-text > :nth-child(2) { animation-delay: 90ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+.dwell { animation: dwell linear forwards; }
+@keyframes dwell { from { transform: scaleX(0); } }
+
+/* The same tree on a phone, inside the open stage. */
+.tree::before { content: ''; position: absolute; left: 0; top: 0; bottom: 1.15rem; width: 1px; background: currentColor; transform: scaleY(0); transform-origin: top; transition: transform 700ms var(--ease-in-out) 150ms; }
+.tree-on::before { transform: none; }
+.tree li { opacity: 0.4; transform: translateX(-6px); transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out); }
+.tree li::before { content: ''; position: absolute; left: 0; top: 50%; width: 1.4rem; height: 1px; background: currentColor; }
+.tree li::after { content: ''; position: absolute; left: 1.4rem; top: calc(50% - 2.5px); width: 5px; height: 5px; background: currentColor; }
+.tree-on li { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .branches path { stroke-dashoffset: 0; }
+  .branch-names li { opacity: 1; translate: 0 -50%; }
+}

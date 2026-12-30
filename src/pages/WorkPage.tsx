@@ -26,9 +26,9 @@ export default function WorkPage() {
         <Crawl creature="beetle" scale={scale} home={[0.72, 0.6]} walk={[[0.74, 0.55], [0.55, 0.7], [0.85, 0.7]]} />
         <h1 className="absolute left-(--gutter) top-[calc(var(--nav)+var(--u))] max-w-[12ch] text-display lg:ml-(--u)">{projects.length} projects you can open and use</h1>
       </div>
-      <div role="group" aria-label="Filter by type" className="relative mx-(--gutter) flex flex-wrap">
+      <div role="group" aria-label="Filter by type" className="relative mx-(--gutter) flex flex-wrap gap-1.5">
         {kinds.map((k) => (
-          <button key={k} type="button" aria-pressed={k === kind} onClick={() => setKind(k)} className="-ml-px -mt-px min-h-12 border border-ink/50 bg-paper px-4 text-ink transition-colors duration-200 hover:bg-wash aria-pressed:bg-ink aria-pressed:text-white">
+          <button key={k} type="button" aria-pressed={k === kind} onClick={() => setKind(k)} className="min-h-12 rounded-[0_1.1rem] border even:rounded-[1.1rem_0] border-ink/50 bg-paper px-4 text-ink transition-colors duration-200 hover:bg-wash aria-pressed:bg-ink aria-pressed:text-white">
             {k}
           </button>
         ))}

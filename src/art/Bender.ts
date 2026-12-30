@@ -1,4 +1,4 @@
-import { damp, frameLoop } from '../scenes/loop';
+import { frameLoop } from '../scenes/loop';
 
 export interface Layer {
   src: string;
@@ -9,6 +9,8 @@ export interface Figure<S> {
   /** The part of the drawing shown in the canvas: x, y, w, h. */
   view: [number, number, number, number];
   layers: Layer[];
+  /** Seconds the figure keeps following a pointer that has stopped. */
+  hold?: number;
   state: () => S;
   /** Move the joints towards a target given in drawing units, or towards rest when there is none. */
   update: (s: S, target: { x: number; y: number } | null, dt: number, time: number) => void;
@@ -24,7 +26,7 @@ interface Mesh { rest: Float32Array; pos: Float32Array; pb: WebGLBuffer; tb: Web
 
 const loadImage = (src: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 
-/** Draws a flat illustration on a fine net and bends the net, so an arm or a trunk moves without a seam. */
+/** Draws a flat illustration on a fine net and bends the net, so an arm or a cloak moves without a seam. */
 export async function bender<S>(canvas: HTMLCanvasElement, fig: Figure<S>, opts: { mirror: boolean; reduced: boolean }) {
   const images = await Promise.all(fig.layers.map((l) => loadImage(l.src)));
   const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
@@ -96,7 +98,7 @@ export async function bender<S>(canvas: HTMLCanvasElement, fig: Figure<S>, opts:
   const stop = frameLoop(canvas, (dt, time) => {
     if (opts.reduced) return;
     target = null;
-    if (seen.at > 0 && performance.now() - seen.at < 6000) {
+    if (seen.at > 0 && performance.now() - seen.at < (fig.hold ?? 6) * 1000) {
       const b = canvas.getBoundingClientRect();
       const fx = (seen.x - b.left) / b.width;
       target = { x: fig.view[0] + (opts.mirror ? 1 - fx : fx) * fig.view[2], y: fig.view[1] + ((seen.y - b.top) / b.height) * fig.view[3] };
@@ -121,94 +123,178 @@ const rot = (o: { x: number; y: number }, cx: number, cy: number, a: number) => 
   o.x = cx + c * x - s * y; o.y = cy + s * x + c * y;
 };
 
+/** A cloth hung from an arm: a pendulum in two links, so the hem trails the fold above it. Values are slopes, dx per unit of drop. */
+interface Hang { a: number; b: number; va: number; vb: number }
+const hang = (): Hang => ({ a: 0, b: 0, va: 0, vb: 0 });
+/** push is how fast the arm carries the cloth sideways, in drawing units per second. */
+const swing = (h: Hang, push: number, breeze: number, dt: number) => {
+  const n = Math.max(1, Math.ceil(dt / 0.008)), d = dt / n;
+  const a = clamp(-0.13, 0.13, -push * 0.00042) + breeze;
+  for (let i = 0; i < n; i++) {
+    h.va += ((a - h.a) * 38 - h.va * 8.4) * d; h.a += h.va * d;
+    h.vb += ((h.a - h.b) * 26 - h.vb * 5.6) * d; h.b += h.vb * d;
+  }
+};
+
+interface ApolloState { up: number; fore: number; head: number; vu: number; vf: number; vh: number; x: number; cloth: Hang; t: number }
+/** Critically damped spring: starts and stops without a jerk, unlike a plain ease towards the target. */
+const spring = (x: number, v: number, to: number, w: number, dt: number): [number, number] => {
+  const e = Math.exp(-w * dt), d = x - to, q = (v + w * d) * dt;
+  return [to + (d + q) * e, (v - w * q) * e];
+};
+const APOLLO_ARM = (s: ApolloState, p: { x: number; y: number }, px: number) => { rot(p, 760, 345, s.fore * ss(715, 845, px)); rot(p, 612, 300, s.up * ss(580, 712, px)); };
+/** The arm's underside, where the cloth leaves it: one unbroken line, so no part of the cloak can tear from its neighbour. */
+const under = (x: number) => 352 + 24 * ss(700, 560, x) + 14 * ss(850, 960, x);
+
 /** Apollo Belvedere, after Hendrick Goltzius, c. 1592 (Cleveland Museum of Art, CC0). The arm points; the cloak hangs from it. */
-export const APOLLO: Figure<{ up: number; fore: number; head: number; lag: number; v: number; t: number }> = {
+export const APOLLO: Figure<ApolloState> = {
   view: [190, 40, 850, 600],
   layers: [{ src: '/art/apollo.webp', box: [190, 60, 844, 740] }],
-  state: () => ({ up: 0, fore: 0, head: 0, lag: 0, v: 0, t: 0 }),
+  state: () => ({ up: 0, fore: 0, head: 0, vu: 0, vf: 0, vh: 0, x: 0, cloth: hang(), t: 0 }),
   update(s, t, dt, time) {
-    let up = Math.sin(time * 0.6) * 0.05 - 0.02, fore = Math.sin(time * 0.6 - 0.8) * 0.05, head = Math.sin(time * 0.4) * 0.02;
+    let up = Math.sin(time * 0.55) * 0.045 - 0.02, fore = Math.sin(time * 0.55 - 0.8) * 0.045, head = Math.sin(time * 0.4) * 0.02;
     if (t) {
       const a = wrap(Math.atan2(t.y - 300, t.x - 612));
       const front = Math.abs(a) < 2;
-      up = front ? clamp(-0.36, 0.3, a * 0.62) : up;
+      up = front ? clamp(-0.36, 0.26, a * 0.62) : up;
       const ex = 612 + Math.cos(up + 0.29) * 155, ey = 300 + Math.sin(up + 0.29) * 155;
-      fore = front ? clamp(-0.42, 0.42, wrap(Math.atan2(t.y - ey, t.x - ex) + 0.155) - up) : fore;
+      fore = front ? clamp(-0.4, 0.36, wrap(Math.atan2(t.y - ey, t.x - ex) + 0.155) - up) : fore;
       head = clamp(-0.1, 0.12, a * 0.16);
     }
-    const old = s.up;
-    s.up = damp(s.up, up, 4.2, dt); s.fore = damp(s.fore, fore, 5, dt); s.head = damp(s.head, head, 2.6, dt);
-    // The cloth swings after the arm, like a loose spring.
-    s.v += ((s.up - old) * 900 - s.lag * 46 - s.v * 5) * dt;
-    s.lag += s.v * dt;
-    s.t = time;
+    [s.up, s.vu] = spring(s.up, s.vu, up, 6.2, dt); [s.fore, s.vf] = spring(s.fore, s.vf, fore, 7.4, dt); [s.head, s.vh] = spring(s.head, s.vh, head, 4, dt);
+    const wrist = { x: 900, y: 330 };
+    APOLLO_ARM(s, wrist, 900);
+    swing(s.cloth, (wrist.x - (s.x || wrist.x)) / Math.max(dt, 0.004), Math.sin(time * 0.8) * 0.007, dt);
+    s.x = wrist.x; s.t = time;
   },
   bend(s, _k, x, y, o) {
     o.x = x; o.y = y;
-    const arm = (p: { x: number; y: number }, px: number) => { rot(p, 760, 345, s.fore * ss(725, 835, px)); rot(p, 612, 300, s.up * ss(588, 700, px)); };
-    if (x > 588) {
-      arm(o, x);
-      const under = x < 760 ? 385 : x < 845 ? 352 : 372;
-      const k = ss(under - 4, under + 74, y);
-      if (k > 0) {
-        const mid = x < 760 ? 300 + ((x - 612) / 148) * 45 : 345 - ((x - 760) / 255) * 40;
-        const a = { x, y: mid };
-        arm(a, x);
-        const deep = Math.max(0, y - under);
-        const w = ss(600, 760, x);
-        const hx = x + (a.x - x) + (s.lag * 4 + Math.sin(s.t * 1.3 + x * 0.012 + y * 0.006) * 0.012) * deep * w;
-        const hy = y + (a.y - mid);
+    if (x > 505) {
+      const line = under(x);
+      const drop = Math.max(0, y - line);
+      // On the arm: carried rigidly. Below it: the cloth hangs straight down from the point of the arm above it.
+      APOLLO_ARM(s, o, x);
+      if (drop > 0) {
+        const a = { x, y: line };
+        APOLLO_ARM(s, a, x);
+        const free = ss(560, 800, x), far = drop / 430;
+        // Cloth keeps its length: what the arm lifts, the hem follows, but the end tied at the shoulder barely moves.
+        const lean = s.cloth.a + (s.cloth.b - s.cloth.a) * Math.min(1, far * 1.3);
+        const fold = Math.sin(s.t * 1.1 - drop * 0.011 + x * 0.008) * 2.2 * far;
+        const hx = a.x + (lean * drop + fold) * free, hy = a.y + drop;
+        const k = ss(0, 90, drop);
         o.x += (hx - o.x) * k; o.y += (hy - o.y) * k;
+        // Across the chest the cloak is pinned to the body.
+        const pin = 1 - ss(585, 720, x);
+        const q = pin * ss(0, 60, drop);
+        o.x += (x - o.x) * q; o.y += (y - o.y) * q;
       }
-    } else if (x < 505) {
-      rot(o, 428, 268, s.head * (1 - ss(196, 282, y)));
     }
+    if (x < 560) rot(o, 428, 268, s.head * (1 - ss(196, 282, y)) * (1 - ss(505, 560, x)));
   },
 };
 
-/** Indian elephant, from a coloured etching of the Zoological Society's elephant (Wellcome Collection, public domain). */
-export const ELEPHANT: Figure<{ b: number[]; nod: number; ear: number; t: number }> = {
-  view: [-250, -30, 1200, 740],
-  layers: [
-    { src: '/art/ele_tail.webp', box: [896, 230, 40, 370] },
-    { src: '/art/ele_body.webp', box: [150, 40, 790, 664] },
-    { src: '/art/ele_ear.webp', box: [376, 96, 128, 226] },
-    { src: '/art/ele_trunk.webp', box: [150, 225, 120, 390] },
-    { src: '/art/ele_tusk.webp', box: [150, 335, 120, 100] },
-  ],
-  state: () => ({ b: [0, 0, 0, 0], nod: 0, ear: 0, t: 0 }),
-  update(s, t, dt, time) {
-    const goal = [Math.sin(time * 0.7) * 0.1 + 0.04, Math.sin(time * 0.7 - 0.7) * 0.14, Math.sin(time * 0.7 - 1.4) * 0.18, Math.sin(time * 0.7 - 2) * 0.2];
-    let nod = Math.sin(time * 0.5) * 0.012;
-    if (t) {
-      const d = Math.hypot(t.x - 225, t.y - 310);
-      const a = wrap(Math.atan2(t.y - 310, t.x - 225) - 1.72); // from hanging straight down
-      if (d < 1500 && a > -0.7) {
-        // Far targets straighten the trunk; near ones curl it back to its own length.
-        const curl = clamp(0, 1.3, (290 - d) / 170);
-        const lift = clamp(-0.25, 2.5, a);
-        goal[0] = lift * 0.34 - curl * 0.25; goal[1] = lift * 0.36 + curl * 0.5; goal[2] = lift * 0.26 + curl * 0.7; goal[3] = lift * 0.16 + curl * 0.6;
-        nod = clamp(-0.03, 0.05, lift * 0.03);
+interface MuseState { up: number; fore: number; hand: number; vu: number; vf: number; vh: number; lean: number; vl: number; t: number }
+/** What the reaching arm is after when there is no pointer: a point in drawing units. */
+export interface Lure { x: number; y: number; on: number }
+
+/** A woman pointing to the sky, engraved after Thomas Stothard (Wellcome Collection, public domain). Shoulder, elbow and wrist follow the target. */
+export const muse = (lure: Lure): Figure<MuseState> => {
+  const S = { x: 712, y: 640 }, E = { x: 905, y: 535 }, W = { x: 985, y: 262 }, T = { x: 1100, y: 130 };
+  const L1 = Math.hypot(E.x - S.x, E.y - S.y), L2 = Math.hypot(T.x - E.x, T.y - E.y);
+  const A1 = Math.atan2(E.y - S.y, E.x - S.x), A2 = Math.atan2(T.y - E.y, T.x - E.x);
+  const across = (x: number, y: number, p: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }, w: number) => {
+    const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy);
+    return ss(-w, w, ((x - p.x) * dx + (y - p.y) * dy) / l);
+  };
+  return {
+    view: [200, -190, 1290, 1470],
+    hold: 1.6,
+    layers: [{ src: '/art/muse.webp', box: [200, 70, 980, 1360] }],
+    state: () => ({ up: 0, fore: 0, hand: 0, vu: 0, vf: 0, vh: 0, lean: 0, vl: 0, t: 0 }),
+    update(s, t, dt, time) {
+      const goal = t && t.x > 640 ? t : lure.on > 0.01 ? lure : null;
+      let up = Math.sin(time * 0.6) * 0.05, fore = Math.sin(time * 0.6 - 0.7) * 0.07 + 0.1, hand = Math.sin(time * 0.6 - 1.5) * 0.08, lean = Math.sin(time * 0.5) * 0.006;
+      if (goal) {
+        // Two bones and a target: the elbow opens as the hand has further to go.
+        const dx = goal.x - S.x, dy = goal.y - S.y + Math.sin(time * 1.1) * 6;
+        const d = clamp(Math.abs(L1 - L2) + 90, (L1 + L2) * 0.985, Math.hypot(dx, dy));
+        const a = Math.atan2(dy, dx);
+        const q = Math.acos(clamp(-1, 1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)));
+        const e = Math.acos(clamp(-1, 1, (L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2)));
+        up = clamp(-0.55, 1.15, wrap(a + q - A1));
+        fore = clamp(-0.45, 1.15, wrap(a + q - (Math.PI - e) - A2) - up);
+        hand = clamp(-0.3, 0.42, (up + fore) * 0.16 + Math.sin(time * 1.3) * 0.05);
+        lean = clamp(-0.02, 0.035, (a + 0.7) * 0.03);
       }
-    }
-    for (let i = 0; i < 4; i++) s.b[i] = damp(s.b[i], goal[i], 4.6 - i * 0.6, dt);
-    s.nod = damp(s.nod, nod, 3, dt);
-    s.ear = 0.5 + 0.5 * Math.sin(time * 1.25) * Math.sin(time * 0.41);
-    s.t = time;
-  },
-  bend(s, k, x, y, o) {
-    o.x = x; o.y = y;
-    if (k === 0) { rot(o, 914, 240, (Math.sin(s.t * 1.1) * 0.09 - 0.07) * ss(235, 420, y)); return; }
-    if (k === 2) { const w = ss(396, 486, x) * ss(100, 180, y); o.x += w * s.ear * 20; o.y += w * s.ear * 5; }
-    if (k === 3) {
-      // Points in the curled tip all ride on the last joint.
-      const e = y + ss(188, 204, x) * ss(520, 545, y) * (620 - y);
-      rot(o, 186, 540, s.b[3] * ss(500, 580, e));
-      rot(o, 184, 470, s.b[2] * ss(425, 520, e));
-      rot(o, 198, 395, s.b[1] * ss(345, 450, e));
-      rot(o, 226, 318, s.b[0] * ss(296, 385, e));
-    }
-    const w = (1 - ss(300, 480, x)) * (k === 1 ? 1 - ss(350, 450, y) : 1);
-    rot(o, 440, 210, s.nod * w);
-  },
+      [s.up, s.vu] = spring(s.up, s.vu, up, 6, dt); [s.fore, s.vf] = spring(s.fore, s.vf, fore, 7, dt);
+      [s.hand, s.vh] = spring(s.hand, s.vh, hand - clamp(-0.22, 0.22, (s.vu + s.vf) * 0.1), 9, dt); [s.lean, s.vl] = spring(s.lean, s.vl, lean, 3.4, dt);
+      s.t = time;
+    },
+    bend(s, _k, x, y, o) {
+      o.x = x; o.y = y;
+      // The arm starts right of the shoulder blade; the hair above it and the body below never bend with it.
+      const arm = ss(655, 760, x) * (1 - ss(690, 760, y - Math.max(0, x - 700) * 0.1)) * Math.max(ss(705, 735, x), ss(564, 582, y));
+      if (arm > 0) {
+        const f = across(x, y, E, S, W, 62) * arm;
+        if (y < 330) {
+          const h = across(x, y, W, E, T, 26);
+          rot(o, 1010, 205, Math.sin(s.t * 1.7) * 0.05 * ss(1050, 1140, x) * h);
+          rot(o, W.x, W.y, s.hand * h);
+        }
+        rot(o, E.x, E.y, s.fore * f);
+        rot(o, S.x, S.y, s.up * arm);
+      } else if (x < 440 && y > 850) {
+        // The loose end of the scarf.
+        const d = (y - 850) / 400; o.x += Math.sin(s.t * 0.9 - d * 2) * 5 * d * (1 - ss(330, 440, x));
+      }
+      rot(o, 560, 1300, s.lean * (1 - ss(900, 1300, y)));
+      if (y < 620 && x < 700) rot(o, 520, 600, (s.lean * 1.5 + s.up * 0.035) * (1 - ss(520, 620, y)) * (1 - ss(690, 700, x)));
+    },
+  };
 };
+
+interface IronState { a: number; b: number; c: number; g: number; va: number; vb: number; vc: number; vg: number; t: number }
+/** A sixteenth-century iron arm (Wellcome Collection, public domain). It opens at the elbow and closes its hand near the target. */
+export const IRON: Figure<IronState> = (() => {
+  // The print shows it hanging. Here it is turned to stand on its elbow, so drawing units are the print's, rotated.
+  const TURN = 1, E = { x: 1130, y: 590 }, W = { x: 455, y: 930 }, G = { x: 262, y: 1070 }, TH = { x: 330, y: 930 };
+  const L = Math.hypot(W.x - E.x, W.y - E.y) + 260;
+  const A = Math.atan2(W.y - E.y, W.x - E.x) + TURN;
+  return {
+    view: [20, -440, 1480, 1240],
+    layers: [{ src: '/art/iron.webp', box: [60, 0, 1290, 1160] }],
+    state: () => ({ a: 0, b: 0, c: 0, g: 0, va: 0, vb: 0, vc: 0, vg: 0, t: 0 }),
+    update(s, t, dt, time) {
+      let a = Math.sin(time * 0.5) * 0.07, b = 0, c = Math.sin(time * 0.5 - 0.9) * 0.1, g = 0.12 + Math.sin(time * 0.8) * 0.14;
+      if (t) {
+        const to = wrap(Math.atan2(t.y - E.y, t.x - E.x) - A);
+        a = clamp(-0.5, 0.75, to * 0.86);
+        b = clamp(-0.12, 0.12, to * 0.14);
+        c = clamp(-0.34, 0.34, (to - a) * 0.8);
+        const d = Math.hypot(t.x - E.x, t.y - E.y) - L;
+        g = Math.abs(d) < 190 && Math.abs(to) < 1 ? 0.5 + 0.2 * Math.sin(time * 5) : -0.1;
+      }
+      [s.a, s.va] = spring(s.a, s.va, a, 5, dt); [s.b, s.vb] = spring(s.b, s.vb, b, 3.4, dt);
+      [s.c, s.vc] = spring(s.c, s.vc, c - clamp(-0.2, 0.2, s.va * 0.1), 8, dt); [s.g, s.vg] = spring(s.g, s.vg, g, 9, dt);
+      s.t = time;
+    },
+    bend(s, _k, x, y, o) {
+      o.x = x; o.y = y;
+      const along = ((x - W.x) * -675 + (y - W.y) * 340) / 756;
+      if (along > -60) {
+        // Fingers close from the knuckles, the thumb comes to meet them.
+        const finger = ss(275, 150, x) * ss(925, 960, y);
+        const thumb = (1 - ss(925, 955, y)) * ss(330, 250, x);
+        if (finger) { rot(o, 125, 1035, s.g * 0.6 * ss(1070, 985, y) * finger); rot(o, G.x, G.y, s.g * 0.85 * finger); }
+        if (thumb) rot(o, TH.x, TH.y, -s.g * 0.4 * thumb);
+        rot(o, W.x, W.y, s.c * ss(-60, 60, along));
+      }
+      // The bellows give across the whole elbow, on the line that halves it.
+      const e = ss(-115, 115, (x - E.x) * -0.52 + (y - E.y) * 0.85);
+      rot(o, E.x, E.y, s.a * e);
+      rot(o, E.x, E.y, TURN);
+      rot(o, 1500, 300, s.b * 0.5);
+    },
+  };
+})();

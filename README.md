@@ -16,29 +16,30 @@ requests. Without it, the quote form hands the request to WhatsApp with the deta
 
 | Path | What lives there |
 | --- | --- |
-| `src/art/` | The moving drawings. `Crawler.ts` walks jointed cut-outs (crab, beetle), `rigs.ts` holds their joints, `Bender.ts` bends a drawing (Apollo's arm, the elephant's trunk), `animals.ts` holds the walking tortoise and crane, `dial.ts` prints the project wheel |
-| `src/scenes/` | The scroll scenes: the paper globe that turns over into a headline, and the project globe that opens into a wheel |
+| `src/art/` | The moving drawings. `Bender.ts` bends a drawing on a fine net (Apollo and his cloak, the reaching arm in the work section, the iron arm above the footer). `Crawler.ts` walks jointed cut-outs, `rigs.ts` holds their joints, `glitch.ts` corrupts and breaks them up. `engine.ts` draws the calculating machine, `blueprint.ts` the four folding line drawings in the process section |
+| `src/scenes/` | `PaperGlobe.ts` is the globe that comes apart and turns over into a headline. `draft.ts` is the drafting board: freehand in, geometry out |
 | `src/components/sections/` | Page sections, one file each |
 | `src/components/chrome/` | Page transition and the links that trigger it |
-| `src/components/ui/` | Loose tiles, picture mosaic, wrappers for the drawings, logo mark, quote modal |
+| `src/components/ui/` | Loose leaves, picture mosaic, wrappers for the drawings, logo mark, quote modal |
 | `src/motion/` | GSAP setup, Lenis smooth scroll, easing tokens, `useScrollProgress` |
 | `src/data/` | Content: projects, team, pricing, contact details |
-| `public/art/` | The drawings, the 18 pattern tiles and the globe's coastlines |
+| `public/art/` | The drawings, the 18 patterns and the globe's coastlines |
 
 ## Conventions
 
 - **Colour.** Pale paper, one blue ink and a near-black for the menu and footer. Every colour is a token in `src/index.css`; the default Tailwind palette is switched off.
-- **Tiles.** Everything sits on squares of `--u`: 20 across the page, 8 on a phone. Loose tiles are lists of `[column, row, face]` at the top of each section; a number as the face picks one of the 18 patterns.
+- **Shape.** Everything sits on a grid of `--u`: 20 across the page, 8 on a phone. One shape is used throughout, a leaf with two opposite corners rounded by `--leaf` (`.leaf`, and `.leaf-alt` leaning the other way). To change the shape everywhere, start with `--leaf` and `.tile` in `src/index.css`. Loose leaves are lists of `[column, row, face]` at the top of each section; a number as the face picks one of the 18 patterns.
 - **Scroll scenes.** A tall section with a sticky child reports 0..1 progress. Scenes ease towards that value every frame, so they never snap.
-- **Loading.** three.js and the drawings load only when a scene is near the screen. Rendering stops when it leaves.
-- **Reduced motion.** Figures hold still, and the globe and wheel scenes become ordinary sections.
-- **Adding a project.** Add it to `src/data/index.ts`. The globe uses 25 covers in a 5x5 atlas, so raise `ATLAS` in `WorkWheel.ts` to go past that. The wheel shows the ids in `PICK_IDS` in `Work.tsx`.
+- **Loading.** The drawings load only when a scene is near the screen. Rendering stops when it leaves.
+- **Reduced motion.** Figures hold still, and the globe and work scenes become ordinary sections.
+- **Adding a project.** Add it to `src/data/index.ts`. The work section shows the ids in `PICK_IDS` in `Work.tsx`. Each process stage links to one project through `seen` in `processSteps`.
 
 ## Credits
 
 The artwork is recoloured and cut up from old prints and textiles that are free to reuse.
 
 - Apollo Belvedere, Hendrick Goltzius, about 1592: Cleveland Museum of Art, CC0.
-- Coconut crab (V0022033), Indian elephant (V0023127), Hercules beetle by W. H. Lizars (V0020757), African land tortoise (work ga8ha9vc), demoiselle crane (work yw5zkyn8) and a Bengali woodcut of a woman with a peacock (V0046360): Wellcome Collection, public domain.
+- Ground beetle, *Tefflus megerlei*, W. H. Lizars (work nu95ktay), Hercules beetle, W. H. Lizars (V0020757), woman pointing to the sky, after T. Stothard (work w2azf8a8), a sixteenth-century iron arm (work rbakmq5q) and a Bengali woodcut of a woman with a peacock (V0046360): Wellcome Collection, public domain.
+- The calculating machine is drawn in code, after the plates of Pascal's machine in Diderot's *Encyclopédie*.
 - Pattern tiles: textiles from the Art Institute of Chicago and the Cleveland Museum of Art, CC0, and the woodcut above.
 - Land outlines: Natural Earth.

@@ -46,7 +46,7 @@ export default function CaseStudy() {
         <div className="lg:col-span-7">
           <div
             ref={box}
-            className="relative aspect-[16/10] cursor-ew-resize touch-pan-y select-none overflow-hidden outline outline-tint"
+            className="relative aspect-[16/10] cursor-ew-resize touch-pan-y select-none overflow-hidden leaf border border-tint"
             onPointerDown={(e) => { held.current = true; e.currentTarget.setPointerCapture(e.pointerId); at(e); }}
             onPointerMove={(e) => { if (held.current) at(e); }}
             onPointerUp={() => { held.current = false; }}
@@ -55,7 +55,7 @@ export default function CaseStudy() {
             <img src={t.beforeImage} alt="Recreation of the old Zoviq website" draggable={false} loading="lazy" className="absolute inset-0 size-full object-cover" />
             <img ref={top} src={t.afterImage} alt="The new Zoviq website" draggable={false} loading="lazy" className="absolute inset-0 size-full object-cover" />
             <div ref={bar} role="slider" tabIndex={0} aria-label="Compare before and after" aria-valuemin={0} aria-valuemax={100} aria-valuenow={50} onKeyDown={key} className="absolute inset-y-0 left-1/2 -ml-px w-0.5 bg-ink">
-              <span className="absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center bg-ink text-white"><ArrowsLeftRight size={22} /></span>
+              <span className="absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[0_45%] bg-ink text-white"><ArrowsLeftRight size={22} /></span>
             </div>
           </div>
           <p className="mt-4 flex justify-between gap-6 text-soft"><span>Before (recreated for illustration)</span><span className="text-right">After</span></p>

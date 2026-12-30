@@ -22,12 +22,12 @@ export default function Footer() {
       <section className="joints relative lg:h-[calc(var(--u)*10)]">
         <Tiles cells={WIDE} small={SMALL} />
         <div className="relative z-10 pt-[calc(var(--nav)+var(--u)/2)] lg:static lg:pt-0">
-          {/* The headline sits on a stepped block of tiles, which the trunk reaches for. */}
-          <div data-surface="ink" className="relative bg-ink text-white max-lg:mx-(--gutter) lg:absolute lg:left-[calc(var(--u)*10)] lg:top-[calc(var(--u)*2)] lg:h-[calc(var(--u)*4)] lg:w-[calc(var(--u)*8)]">
-            <span aria-hidden className="absolute -left-(--u) top-(--u) h-[calc(var(--u)*2)] w-(--u) bg-ink max-lg:hidden" />
+          {/* The headline sits on a stepped block of tiles, which the iron hand reaches for. */}
+          <div data-surface="ink" className="leaf-alt relative bg-ink text-white [--leaf:min(calc(var(--u)*1.2),3.5rem)] lg:[--leaf:calc(var(--u)*1.2)] max-lg:mx-(--gutter) lg:absolute lg:left-[calc(var(--u)*10)] lg:top-[calc(var(--u)*2)] lg:h-[calc(var(--u)*4)] lg:w-[calc(var(--u)*8)]">
+            <span aria-hidden className="leaf absolute -bottom-(--u) -left-(--u) size-(--u) bg-ink max-lg:hidden" />
             <div className="flex h-full flex-col justify-center gap-[clamp(0.75rem,1.4vw,1.75rem)] p-6 text-right lg:px-(--u) lg:py-4">
-              <h2 className="text-display">Tell us what you <br className="max-lg:hidden" /><span className="font-semibold">want to build</span></h2>
-              <p className="ml-auto max-w-[36ch] text-lead">An engineer reads every request and replies within one working day.</p>
+              <h2 className="text-display">Put your idea <br className="max-lg:hidden" /><span className="font-semibold">in good hands</span></h2>
+              <p className="ml-auto max-w-[36ch] text-lead">Tell us what you want to build. An engineer reads every request and replies within one working day.</p>
             </div>
           </div>
           <div className="flex justify-end max-lg:mx-(--gutter) lg:absolute lg:left-[calc(var(--u)*14)] lg:top-[calc(var(--u)*6)]">
@@ -35,8 +35,8 @@ export default function Footer() {
             <TransitionLink to="/work" className="btn btn-line">See the work</TransitionLink>
           </div>
         </div>
-        <div className="relative z-10 mt-6 aspect-[1200/740] w-[145%] max-lg:-ml-[14%] lg:absolute lg:bottom-0 lg:left-[calc(var(--u)*-0.4)] lg:mt-0 lg:w-[calc(var(--u)*13.7)]">
-          <Bend figure="elephant" label="Engraving of an Indian elephant whose trunk follows your pointer" className="absolute inset-0 size-full" />
+        <div className="relative z-10 mt-6 aspect-[1480/1240] w-[112%] lg:absolute lg:bottom-0 lg:left-0 lg:mt-0 lg:w-[calc(var(--u)*11.4)]">
+          <Bend figure="iron" label="Engraving of a sixteenth-century mechanical arm whose hand follows your pointer" className="absolute inset-0 size-full" />
         </div>
       </section>
 
