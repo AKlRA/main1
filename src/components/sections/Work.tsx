@@ -1,148 +1,144 @@
-import { useCallback, useMemo, useState, type KeyboardEvent } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowUpRight } from '@phosphor-icons/react';
+import type { WheelHandle } from '../../scenes/WorkWheel';
 import { projects } from '../../data';
-import type { Project } from '../../types';
-import { EASE } from '../../motion/tokens';
-import ProjectCard, { type CardVariant } from '../ui/ProjectCard';
-import ProjectDrawer from '../ui/ProjectDrawer';
-import SplitReveal from '../ui/SplitReveal';
+import { displayUrl } from '../../lib/displayUrl';
+import { useScrollProgress } from '../../motion/useScrollProgress';
+import { useReducedMotion } from '../../hooks/useMediaQuery';
+import { webglAvailable } from '../../lib/webgl';
+import TransitionLink from '../chrome/TransitionLink';
+import Rosette from '../ui/Rosette';
+import ProjectGrid from './ProjectGrid';
 
-const categories = Array.from(new Set(projects.map((p) => p.category)));
-const tabId = (cat: string) => `tab-${cat.toLowerCase().replace(/\s+/g, '-')}`;
-
-interface Cell {
-  project: Project;
-  variant: CardVariant;
-  column: string;
-  row: string;
-}
-
-/**
- * Bento layout on explicit grid lines (desktop). Groups of three become one feature cell spanning two
- * rows beside two stacked tiles, alternating sides; the feature must be a tall, full-page screenshot.
- * Groups without one fall back to half-width pairs, and a single leftover takes a full-width row.
- */
-function layout(items: Project[]): Cell[] {
-  const cells: Cell[] = [];
-  let i = 0, row = 1, flip = false;
-  while (i < items.length) {
-    const group = items.slice(i, i + 3);
-    const feature = group.length === 3 ? group.find((p) => !p.landscape) : undefined;
-    if (feature) {
-      const [a, b] = group.filter((p) => p !== feature);
-      const [fCol, tCol] = flip ? ['6 / 13', '1 / 6'] : ['1 / 8', '8 / 13'];
-      cells.push(
-        { project: feature, variant: 'feature', column: fCol, row: `${row} / span 2` },
-        { project: a, variant: 'tile', column: tCol, row: `${row}` },
-        { project: b, variant: 'tile', column: tCol, row: `${row + 1}` },
-      );
-      i += 3; row += 2; flip = !flip;
-    } else if (items.length - i >= 2) {
-      cells.push(
-        { project: items[i], variant: 'tile', column: '1 / 7', row: `${row}` },
-        { project: items[i + 1], variant: 'tile', column: '7 / 13', row: `${row}` },
-      );
-      i += 2; row += 1;
-    } else {
-      cells.push({ project: items[i], variant: 'wide', column: '1 / 13', row: `${row}` });
-      i += 1; row += 1;
-    }
-  }
-  return cells;
-}
+/** One or two of the strongest from each kind of work. */
+const PICK_IDS = [1, 6, 8, 2, 16, 21, 3, 12, 22, 14];
+const picks = PICK_IDS.map((id) => projects.findIndex((p) => p.id === id));
+const covers = projects.map((p) => p.cover);
 
 export default function Work() {
-  const [active, setActive] = useState(categories[0]);
-  const [open, setOpen] = useState<Project | null>(null);
-  const cells = useMemo(() => layout(projects.filter((p) => p.category === active)), [active]);
-  const close = useCallback(() => setOpen(null), []);
+  const root = useRef<HTMLElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const hub = useRef<HTMLDivElement>(null);
+  const spin = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLOListElement>(null);
+  const more = useRef<HTMLDivElement>(null);
+  const discs = useRef<(HTMLImageElement | null)[]>([]);
+  const handle = useRef<WheelHandle | null>(null);
+  const progress = useRef(0);
+  const reduced = useReducedMotion();
+  const [plain, setPlain] = useState(false);
+  const still = reduced || plain;
 
-  // Arrow keys move between tabs (WAI-ARIA tabs pattern).
-  const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    e.preventDefault();
-    const i = categories.indexOf(active);
-    const next = categories[(i + (e.key === 'ArrowRight' ? 1 : -1) + categories.length) % categories.length];
-    setActive(next);
-    document.getElementById(tabId(next))?.focus();
+  const onProgress = useCallback((p: number) => {
+    progress.current = p;
+    handle.current?.setProgress(p);
+    if (title.current) {
+      const t = Math.min(1, Math.max(0, (p - 0.05) / 0.1));
+      title.current.style.opacity = String(1 - t);
+      title.current.style.transform = `translateY(${-t * 60}px)`;
+    }
+  }, []);
+  useScrollProgress(root, onProgress);
+
+  useEffect(() => {
+    if (still) return;
+    let live = true;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      if (!webglAvailable()) { setPlain(true); return; }
+      import('../../scenes/WorkWheel').then(({ workWheel }) => {
+        if (!live || !canvas.current) return;
+        handle.current = workWheel(canvas.current, {
+          covers,
+          picks,
+          onFrame(sel, open, h) {
+            const el = hub.current;
+            const ol = list.current;
+            if (!el || !ol) return;
+            el.style.width = el.style.height = `${h.r * 2}px`;
+            el.style.transform = `translate3d(${h.x - h.r}px, ${h.y - h.r}px, 0) scale(${0.7 + open * 0.3})`;
+            el.style.opacity = String(open);
+            if (spin.current) spin.current.style.transform = `rotate(${sel * 18}deg)`;
+            const now = Math.round(sel);
+            discs.current.forEach((im, i) => { if (im) im.style.opacity = i === now ? '1' : '0'; });
+            const narrow = window.innerWidth / window.innerHeight < 0.9;
+            const row = narrow ? 74 : Math.min(118, window.innerHeight * 0.135);
+            ol.style.visibility = open > 0.02 ? 'visible' : 'hidden';
+            ol.style.opacity = String(open);
+            Array.from(ol.children).forEach((li, i) => {
+              const d = i - sel;
+              const near = Math.max(0, 1 - Math.abs(d));
+              const s = (li as HTMLElement).style;
+              s.transform = `translate3d(${narrow ? 0 : d * d * 11}px, ${d * row + Math.max(-1, Math.min(1, d)) * (narrow ? 0 : 22)}px, 0)`;
+              s.opacity = String(Math.max(narrow ? 0 : 0.5, near) * Math.min(1, Math.max(0, 2.9 - Math.abs(d))));
+              s.visibility = narrow && Math.abs(d) > 0.9 ? 'hidden' : 'inherit';
+              s.setProperty('--near', String(near));
+            });
+            if (more.current) { more.current.style.opacity = String(open); more.current.style.visibility = open > 0.02 ? 'visible' : 'hidden'; }
+          },
+        });
+        handle.current.setProgress(progress.current);
+      }).catch(() => live && setPlain(true));
+    }, { rootMargin: '80% 0px' });
+    io.observe(root.current!);
+    return () => { live = false; io.disconnect(); handle.current?.dispose(); handle.current = null; };
+  }, [still]);
+
+  /** Bring a project to the front of the wheel, so keyboard users can move through the list. */
+  const bring = (i: number) => {
+    const el = root.current;
+    if (!el || Math.abs(progress.current - (0.47 + (0.5 * i) / (picks.length - 1))) < 0.03) return;
+    const span = el.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: el.offsetTop + span * (0.47 + (0.5 * i) / (picks.length - 1)) });
   };
 
-  return (
-    <section
-      id="work"
-      data-chrome="dark"
-      data-surface="light"
-      className="relative rounded-[1.25rem] bg-paper pb-16 pt-36 text-ink md:rounded-[2rem] md:pb-36 md:pt-56"
-    >
-      <div className="container-x">
-        <header className="flex items-end justify-between gap-6">
-          <SplitReveal as="h2" by="chars" className="text-display text-[clamp(4.5rem,15vw,14rem)] leading-[0.8]">
-            Work
-          </SplitReveal>
-          <p className="tabular pb-3 text-lg font-medium text-ink/55 md:text-2xl">{projects.length} projects</p>
-        </header>
+  if (still) {
+    return (
+      <section ref={root} id="work" className="wrap py-28">
+        <h2 className="text-title">Selected work</h2>
+        <div className="mt-12"><ProjectGrid items={picks.map((i) => projects[i])} /></div>
+        <TransitionLink to="/work" className="btn mt-12">See all {projects.length} projects</TransitionLink>
+      </section>
+    );
+  }
 
-        <div
-          role="tablist"
-          aria-label="Project categories"
-          onKeyDown={onTabKey}
-          className="-mx-5 mt-12 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:mt-16 md:flex-wrap md:px-0"
-        >
-          {categories.map((cat) => {
-            const on = cat === active;
-            const count = projects.filter((p) => p.category === cat).length;
+  return (
+    <section ref={root} id="work" data-surface="ink" className="relative h-[760vh] bg-ink text-white">
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <h2 ref={title} className="absolute inset-x-0 top-[17svh] text-center text-[clamp(3.2rem,11vw,11rem)] leading-none">Selected work</h2>
+        <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
+
+        <div ref={hub} aria-hidden className="absolute left-0 top-0 opacity-0">
+          <div ref={spin} className="absolute inset-0"><Rosette inner={0.66} petals={20} strands={10} className="size-full text-white" /></div>
+          <div className="absolute inset-[18%] overflow-hidden rounded-full bg-deep">
+            {picks.map((p, i) => (
+              <img key={p} ref={(n) => { discs.current[i] = n; }} src={covers[p]} alt="" loading="lazy" className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-300" />
+            ))}
+          </div>
+        </div>
+
+        <ol ref={list} className="invisible absolute left-(--gutter) right-(--gutter) top-[70svh] beside:left-[56%] beside:right-4 beside:top-1/2">
+          {picks.map((p, i) => {
+            const it = projects[p];
             return (
-              <button
-                key={cat}
-                id={tabId(cat)}
-                role="tab"
-                type="button"
-                aria-selected={on}
-                aria-controls="work-panel"
-                tabIndex={on ? 0 : -1}
-                onClick={() => setActive(cat)}
-                className={`pressable relative shrink-0 snap-start rounded-full px-5 py-3 text-sm font-semibold transition-colors duration-200 ${
-                  on ? 'text-lime' : 'text-ink/65 ring-1 ring-ink/12 hover:text-ink hover:ring-ink/30'
-                }`}
-              >
-                {on && (
-                  <motion.span
-                    layoutId="work-tab"
-                    className="absolute inset-0 rounded-full bg-ink"
-                    transition={{ type: 'spring', duration: 0.45, bounce: 0.15 }}
-                  />
-                )}
-                <span className="relative">
-                  {cat} <span className={`tabular ml-1 ${on ? 'text-white/55' : 'text-ink/40'}`}>{count}</span>
-                </span>
-              </button>
+              <li key={it.id} className="absolute left-0 top-0 w-full">
+                <a href={it.link} target="_blank" rel="noopener noreferrer" onFocus={() => bring(i)} className="group relative flex -translate-y-1/2 flex-col items-center text-center beside:items-start beside:text-left">
+                  <span className="origin-left whitespace-nowrap text-[clamp(2.3rem,4.2vw,4.4rem)] font-[450] leading-none tracking-[-0.035em]">{it.title}</span>
+                  <span className="flex items-center gap-1.5 whitespace-nowrap text-base above:mt-3 beside:absolute beside:left-1 beside:top-full beside:mt-2" style={{ opacity: 'calc(var(--near) * 2 - 1)' }}>
+                    {it.category}, {displayUrl(it.link)} <ArrowUpRight size={18} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </span>
+                </a>
+              </li>
             );
           })}
-        </div>
+        </ol>
 
-        <div id="work-panel" role="tabpanel" aria-labelledby={tabId(active)} className="mt-12 md:mt-20">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.ul
-              key={active}
-              initial={{ opacity: 0, transform: 'translateY(24px)' }}
-              animate={{ opacity: 1, transform: 'translateY(0px)' }}
-              exit={{ opacity: 0, transform: 'translateY(-12px)', transition: { duration: 0.2, ease: EASE.out } }}
-              transition={{ duration: 0.5, ease: EASE.out }}
-              className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-12 md:gap-x-5 md:gap-y-10 md:overflow-visible md:px-0 md:pb-0"
-            >
-              {cells.map(({ project, variant, column, row }) => (
-                // Grid placement is ignored by the mobile flex row, so the inline lines only bite on desktop.
-                <li key={project.id} className="w-[84vw] shrink-0 snap-start md:w-auto" style={{ gridColumn: column, gridRow: row }}>
-                  <ProjectCard project={project} variant={variant} onOpen={setOpen} />
-                </li>
-              ))}
-            </motion.ul>
-          </AnimatePresence>
-          <p className="mt-4 text-sm text-ink/45 md:hidden">Swipe for more</p>
+        <div ref={more} className="invisible absolute inset-x-0 bottom-[max(5svh,1.5rem)] flex justify-center beside:inset-x-auto beside:right-(--gutter)">
+          <TransitionLink to="/work" className="btn btn-paper">See all {projects.length} projects</TransitionLink>
         </div>
       </div>
-
-      <ProjectDrawer project={open} onClose={close} />
     </section>
   );
 }

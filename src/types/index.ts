@@ -4,8 +4,8 @@ export interface Project {
   category: string;
   image: string;
   srcSet: string;
-  /** The screenshot is one screen tall, so it never goes in a portrait frame. */
-  landscape: boolean;
+  /** 640x400 crop of the first screen. */
+  cover: string;
   link: string;
   tags: string[];
 }

@@ -3,8 +3,8 @@ import { useDocumentMetadata } from '../hooks/useDocumentMetadata';
 
 export default function TeamPage() {
   useDocumentMetadata({
-    title: 'The Collective | Axoraa Senior Engineers & Developers',
-    description: 'Meet the Axoraa team. We are a collective of elite senior engineers and freelance developers building high-performance digital products, web apps, and AI automations.',
+    title: 'Team | Axoraa',
+    description: 'Meet the four engineers behind Axoraa, building websites, apps and automation in Bengaluru.',
     canonical: 'https://axoraa.tech/team'
   });
 

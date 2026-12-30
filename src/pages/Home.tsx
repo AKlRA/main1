@@ -1,29 +1,25 @@
 import Hero from '../components/sections/Hero';
-import Assemble from '../components/sections/Assemble';
-import Philosophy from '../components/sections/Philosophy';
-import Marquee from '../components/sections/Marquee';
+import Statement from '../components/sections/Statement';
 import Work from '../components/sections/Work';
+import Services from '../components/sections/Services';
 import Process from '../components/sections/Process';
-import Expertise from '../components/sections/Expertise';
-import Testimonials from '../components/sections/Testimonials';
+import CaseStudy from '../components/sections/CaseStudy';
 import { useDocumentMetadata } from '../hooks/useDocumentMetadata';
 
 export default function Home() {
   useDocumentMetadata({
-    title: 'Axoraa | Premium Websites, Apps, Automations & AI Integrations',
-    description: 'Axoraa is a collective of senior developers building high-performance websites, custom mobile apps, workflow automations, and AI integrations to bring businesses into the digital era.',
-    canonical: 'https://axoraa.tech/'
+    title: 'Axoraa | Websites, apps and automation that bring business',
+    description: 'Axoraa is a team of senior developers in Bengaluru building fast websites, mobile apps, workflow automation and AI integrations.',
+    canonical: 'https://axoraa.tech/',
   });
   return (
     <>
       <Hero />
-      <Assemble />
-      <Philosophy />
-      <Marquee />
+      <Statement />
       <Work />
+      <Services />
       <Process />
-      <Expertise />
-      <Testimonials />
+      <CaseStudy />
     </>
   );
 }

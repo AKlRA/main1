@@ -2,68 +2,53 @@ import { useCallback, useRef, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { gsap, ScrollTrigger } from '../../motion/gsap';
-import { DUR } from '../../motion/tokens';
 import { useScrollApi } from '../../motion/scrollContext';
 import { useReducedMotion } from '../../hooks/useMediaQuery';
-
 import { TransitionContext, type Go } from './transitionContext';
 
-const NAV_OFFSET = -24;
+const COLS = 8;
+const ROWS = 5;
 const nextFrame = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
 
-/**
- * Route changes play a lime curtain: it rises over the old page, the route swaps
- * underneath, and it lifts off the new one. Same-page hash links just scroll.
- */
+/** Route changes lay blue tiles over the old page and lift them off the new one. Same-page links just scroll. */
 export function PageTransitionProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { scrollTo } = useScrollApi();
   const reduce = useReducedMotion();
-  const curtain = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
 
   const go = useCallback<Go>(
     (href) => {
       const [path = '/', hash] = href.split('#');
       const targetPath = path || '/';
-      // Pins on the new page add spacing when measured, so refresh before choosing the scroll target.
-      const scrollAfter = () => {
+      const land = () => {
         ScrollTrigger.refresh();
-        if (hash) scrollTo(`#${hash}`, { offset: NAV_OFFSET, immediate: true });
-        else scrollTo(0, { immediate: true });
+        scrollTo(hash ? `#${hash}` : 0, { immediate: true });
       };
-
       if (targetPath === pathname) {
-        if (hash) scrollTo(`#${hash}`, { offset: NAV_OFFSET });
-        else scrollTo(0);
+        scrollTo(hash ? `#${hash}` : 0);
         return;
       }
       if (busy.current) return;
-
-      if (reduce || !curtain.current) {
+      if (reduce || !sheet.current) {
         flushSync(() => navigate(href));
-        nextFrame().then(scrollAfter);
+        nextFrame().then(land);
         return;
       }
-
       busy.current = true;
-      const el = curtain.current;
+      const tiles = sheet.current.children;
+      const stagger = { grid: [ROWS, COLS] as [number, number], amount: 0.28 };
       gsap
         .timeline({ onComplete: () => { busy.current = false; } })
-        .set(el, { display: 'block', transformOrigin: '50% 100%', scaleY: 0 })
-        .to(el, { scaleY: 1, duration: DUR.curtain, ease: 'ax.inOut' })
-        .add(() => {
-          flushSync(() => navigate(href));
-        })
-        .add(() => {
-          nextFrame().then(scrollAfter);
-        })
-        // Second pass while still covered: late measurements (pins, split text, images) settle first.
-        .add(scrollAfter, '+=0.3')
-        .set(el, { transformOrigin: '50% 0%' }, '+=0.05')
-        .to(el, { scaleY: 0, duration: DUR.curtain, ease: 'ax.inOut' })
-        .set(el, { display: 'none' });
+        .set(sheet.current, { display: 'grid' })
+        .fromTo(tiles, { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1.01, duration: 0.42, ease: 'ax.inOut', stagger: { ...stagger, from: 'start' } })
+        .add(() => { flushSync(() => navigate(href)); void nextFrame().then(land); })
+        .add(land, '+=0.18')
+        .set(tiles, { transformOrigin: '100% 50%' })
+        .to(tiles, { scaleX: 0, duration: 0.42, ease: 'ax.inOut', stagger: { ...stagger, from: 'start' } })
+        .set(sheet.current, { display: 'none' });
     },
     [navigate, pathname, reduce, scrollTo],
   );
@@ -71,12 +56,9 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
   return (
     <TransitionContext.Provider value={go}>
       {children}
-      <div
-        ref={curtain}
-        aria-hidden
-        className="fixed inset-0 hidden bg-lime will-change-transform"
-        style={{ zIndex: 'var(--z-curtain)' }}
-      />
+      <div ref={sheet} aria-hidden className="fixed inset-0 hidden grid-cols-8 grid-rows-5" style={{ zIndex: 'var(--z-curtain)' }}>
+        {Array.from({ length: COLS * ROWS }, (_, i) => <span key={i} className="bg-ink" />)}
+      </div>
     </TransitionContext.Provider>
   );
 }

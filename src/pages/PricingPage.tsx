@@ -3,8 +3,8 @@ import { useDocumentMetadata } from '../hooks/useDocumentMetadata';
 
 export default function PricingPage() {
   useDocumentMetadata({
-    title: 'Investment Plans & Pricing | Axoraa Software Engineering',
-    description: 'Explore custom pricing plans for websites, custom application development, workflow automation, and specialized AI integrations engineered by Axoraa.',
+    title: 'Pricing | Axoraa',
+    description: 'Fixed project prices for landing pages, custom websites, and internal software from Axoraa. Three years of maintenance included.',
     canonical: 'https://axoraa.tech/pricing'
   });
 

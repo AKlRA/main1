@@ -130,15 +130,14 @@ export default function QuoteModal() {
           transition: { duration: 0.28, ease: EASE.out },
         };
 
-  const input =
-    'w-full rounded-xl border border-white/15 bg-white/[0.03] px-4 py-3 text-white placeholder:text-white/40 transition-colors duration-200 hover:border-white/30 focus:border-lime focus:outline-none aria-[invalid=true]:border-lime';
+  const input = 'field';
 
   return (
     <AnimatePresence onExitComplete={reset}>
       {open && (
         <div className="fixed inset-0 flex items-end justify-center md:items-center md:p-6" style={{ zIndex: 'var(--z-modal)' }}>
           <motion.div
-            className="absolute inset-0 bg-ink/80 backdrop-blur-sm"
+            className="absolute inset-0 bg-deep/70"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -150,14 +149,13 @@ export default function QuoteModal() {
             aria-modal="true"
             aria-labelledby={titleId}
             {...panelMotion}
-            className="relative flex max-h-[92svh] w-full flex-col overflow-hidden rounded-t-[1.75rem] bg-ink ring-1 ring-white/12 md:max-w-xl md:rounded-[1.75rem]"
+            className="relative flex max-h-[92svh] w-full flex-col overflow-hidden bg-white md:max-w-2xl"
             style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
           >
-            <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-white/20 md:hidden" aria-hidden />
             <header className="flex items-start justify-between gap-6 px-6 pb-5 pt-5 md:px-9 md:pt-9">
               <div>
-                <h2 id={titleId} className="text-display text-3xl md:text-4xl">Let&apos;s build together</h2>
-                <p className="mt-2 max-w-sm text-sm text-white/60">
+                <h2 id={titleId} className="text-title">Get a quote</h2>
+                <p className="mt-2 max-w-sm text-soft">
                   Tell us what you need. An engineer replies within one working day.
                 </p>
               </div>
@@ -165,7 +163,7 @@ export default function QuoteModal() {
                 type="button"
                 onClick={close}
                 aria-label="Close"
-                className="pressable grid size-11 shrink-0 place-items-center rounded-full bg-white/[0.06] text-white/70 transition-colors duration-200 hover:bg-white/12 hover:text-white"
+                className="grid size-12 shrink-0 place-items-center text-ink transition-colors duration-200 hover:bg-wash"
               >
                 <X size={18} weight="bold" />
               </button>
@@ -174,27 +172,27 @@ export default function QuoteModal() {
             <div data-lenis-prevent className="overflow-y-auto px-6 pb-7 md:px-9 md:pb-9">
               {status === 'sent' || status === 'whatsapp' ? (
                 <div className="py-6">
-                  <div className="mb-5 grid size-12 place-items-center rounded-full bg-lime text-ink">
+                  <div className="mb-5 grid size-12 place-items-center bg-ink text-white">
                     <Check size={22} weight="bold" />
                   </div>
-                  <h3 className="text-display text-2xl">
-                    {status === 'sent' ? 'Request received.' : 'Finish in WhatsApp.'}
+                  <h3 className="text-head">
+                    {status === 'sent' ? 'Request received' : 'Finish in WhatsApp'}
                   </h3>
-                  <p className="mt-3 max-w-md text-white/65">
+                  <p className="mt-3 max-w-md text-soft">
                     {status === 'sent'
                       ? `Thanks, ${fields.name.split(' ')[0]}. We will reply to ${fields.email} within one working day.`
                       : 'We opened WhatsApp with your details filled in. Press send there and we will pick it up.'}
                   </p>
                   <div className="mt-7 flex flex-wrap gap-3">
                     {status === 'whatsapp' && (
-                      <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="pressable inline-flex items-center gap-2 rounded-full bg-lime px-5 py-3 text-sm font-semibold text-ink">
+                      <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn">
                         <WhatsappLogo size={18} weight="fill" /> Open WhatsApp again
                       </a>
                     )}
-                    <a href={mailHref} className="pressable inline-flex items-center gap-2 rounded-full bg-white/[0.08] px-5 py-3 text-sm font-semibold text-white hover:bg-white/15">
+                    <a href={mailHref} className="btn btn-line">
                       <EnvelopeSimple size={18} /> Email instead
                     </a>
-                    <button type="button" onClick={close} className="pressable rounded-full px-5 py-3 text-sm font-semibold text-white/70 hover:text-white">
+                    <button type="button" onClick={close} className="px-5 py-3 font-medium text-ink">
                       Close
                     </button>
                   </div>
@@ -202,7 +200,7 @@ export default function QuoteModal() {
               ) : (
                 <form onSubmit={submit} noValidate className="flex flex-col gap-5">
                   <fieldset>
-                    <legend className="mb-3 text-sm font-medium text-white/70">What do you need?</legend>
+                    <legend className="mb-3 font-medium">What do you need?</legend>
                     <div className="flex flex-wrap gap-2">
                       {services.map((svc) => {
                         const on = svc === service;
@@ -212,8 +210,8 @@ export default function QuoteModal() {
                             type="button"
                             aria-pressed={on}
                             onClick={() => setService(svc)}
-                            className={`pressable min-h-11 rounded-full px-4 text-sm transition-colors duration-200 ${
-                              on ? 'bg-lime font-semibold text-ink' : 'bg-white/[0.05] text-white/75 ring-1 ring-white/12 hover:text-white hover:ring-white/30'
+                            className={`min-h-11 px-4 transition-colors duration-200 ${
+                              on ? 'bg-ink text-white' : 'text-ink outline outline-tint hover:bg-wash'
                             }`}
                           >
                             {svc}
@@ -224,34 +222,34 @@ export default function QuoteModal() {
                   </fieldset>
 
                   <div className="flex flex-col gap-2">
-                    <label htmlFor={`${titleId}-name`} className="text-sm font-medium text-white/70">Name</label>
+                    <label htmlFor={`${titleId}-name`} className="font-medium">Name</label>
                     <input ref={firstField} id={`${titleId}-name`} autoComplete="name" value={fields.name} onChange={set('name')} aria-invalid={!!errors.name} aria-describedby={errors.name ? `${titleId}-name-err` : undefined} className={input} />
-                    {errors.name && <p id={`${titleId}-name-err`} className="text-sm text-lime">{errors.name}</p>}
+                    {errors.name && <p id={`${titleId}-name-err`} className="text-[#b3123a]">{errors.name}</p>}
                   </div>
 
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div className="flex flex-col gap-2">
-                      <label htmlFor={`${titleId}-email`} className="text-sm font-medium text-white/70">Email</label>
+                      <label htmlFor={`${titleId}-email`} className="font-medium">Email</label>
                       <input id={`${titleId}-email`} type="email" autoComplete="email" autoCapitalize="none" value={fields.email} onChange={set('email')} aria-invalid={!!errors.email} aria-describedby={errors.email ? `${titleId}-email-err` : undefined} className={input} />
-                      {errors.email && <p id={`${titleId}-email-err`} className="text-sm text-lime">{errors.email}</p>}
+                      {errors.email && <p id={`${titleId}-email-err`} className="text-[#b3123a]">{errors.email}</p>}
                     </div>
                     <div className="flex flex-col gap-2">
-                      <label htmlFor={`${titleId}-phone`} className="text-sm font-medium text-white/70">
-                        Phone or WhatsApp <span className="text-white/45">(optional)</span>
+                      <label htmlFor={`${titleId}-phone`} className="font-medium">
+                        Phone or WhatsApp <span className="font-normal text-soft">(optional)</span>
                       </label>
                       <input id={`${titleId}-phone`} type="tel" inputMode="tel" autoComplete="tel" value={fields.phone} onChange={set('phone')} className={input} />
                     </div>
                   </div>
 
                   <div className="flex flex-col gap-2">
-                    <label htmlFor={`${titleId}-message`} className="text-sm font-medium text-white/70">
-                      Project details <span className="text-white/45">(optional)</span>
+                    <label htmlFor={`${titleId}-message`} className="font-medium">
+                      Project details <span className="font-normal text-soft">(optional)</span>
                     </label>
                     <textarea id={`${titleId}-message`} rows={3} value={fields.message} onChange={set('message')} placeholder="Goals, timeline, links to anything you like" className={`${input} resize-none`} />
                   </div>
 
                   {status === 'error' && (
-                    <p role="alert" className="text-sm text-lime">
+                    <p role="alert" className="text-[#b3123a]">
                       The request didn&apos;t go through. Try again, or send it on WhatsApp.
                     </p>
                   )}
@@ -260,7 +258,7 @@ export default function QuoteModal() {
                     <button
                       type="submit"
                       disabled={status === 'sending'}
-                      className="pressable inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-lime px-6 text-sm font-semibold text-ink transition-opacity disabled:opacity-60"
+                      className="btn"
                     >
                       {QUOTE_ENDPOINT ? (
                         <>{status === 'sending' ? 'Sending' : 'Send request'} <ArrowUpRight size={16} weight="bold" /></>
@@ -268,14 +266,14 @@ export default function QuoteModal() {
                         <><WhatsappLogo size={18} weight="fill" /> Send on WhatsApp</>
                       )}
                     </button>
-                    <a href={mailHref} className="link-line inline-flex items-center justify-center gap-2 px-2 py-3 text-sm text-white/70 hover:text-white">
+                    <a href={mailHref} className="link inline-flex items-center justify-center gap-2 px-2 py-3 text-ink">
                       <EnvelopeSimple size={16} /> Email us instead
                     </a>
                   </div>
 
-                  <p className="border-t border-white/10 pt-5 text-sm text-white/55">
+                  <p className="border-t border-rule pt-5 text-soft">
                     Prefer a call?{' '}
-                    <a href={CONTACT.phoneHref} className="link-line tabular text-white">{CONTACT.phoneDisplay}</a>
+                    <a href={CONTACT.phoneHref} className="link tabular text-ink">{CONTACT.phoneDisplay}</a>
                   </p>
                 </form>
               )}

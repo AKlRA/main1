@@ -16,18 +16,24 @@ requests. Without it, the quote form hands the request to WhatsApp with the deta
 
 | Path | What lives there |
 | --- | --- |
-| `src/motion/` | Motion system: easing/duration tokens, GSAP setup (named eases `ax.out`, `ax.inOut`, `ax.drawer`), Lenis smooth scroll, intro state |
-| `src/components/chrome/` | Site chrome: preloader, bezel frame, cursor, page-transition curtain, floating quote button |
+| `src/engrave/` | The engraving engine: loads a sculpture, animates it, hatches it in one ink and prints it through a grid of turning tiles |
+| `src/scenes/` | The scroll scenes: particle globe, work globe and wheel, the four-stage lion |
 | `src/components/sections/` | Page sections, one file each |
-| `src/components/hero/` | The WebGL hero (three.js, loaded on demand) |
-| `src/components/ui/` | Shared pieces: split-text reveal, magnetic wrapper, project card/drawer, quote modal |
+| `src/components/chrome/` | Page transition and the links that trigger it |
+| `src/components/ui/` | Engraving wrapper, banknote rosette, logo mark, quote modal |
+| `src/motion/` | GSAP setup, Lenis smooth scroll, easing tokens, `useScrollProgress` |
 | `src/data/` | Content: projects, team, pricing, contact details |
+| `public/models/` | Packed sculptures (positions, normals, baked occlusion) and the globe's land points |
+| `public/figures/` | Still images shown when WebGL is unavailable |
 
-## Motion conventions
+## Conventions
 
-- **Tokens.** Curves and durations come from `src/motion/tokens.ts`. CSS mirrors them as `--ease-*` in `src/index.css`; GSAP uses the named eases. Don't add new curves inline.
-- **Libraries.** GSAP + ScrollTrigger for scroll-driven and timeline work; Framer Motion only for presence and layout (modals, drawer, tab indicator). The two never animate the same element.
-- **Responsive motion.** Every scroll animation is built inside `gsap.matchMedia()` with the `MQ` conditions, so desktop, mobile and reduced-motion variants set up and clean up automatically.
-- **No React state per frame.** Pointer and scroll effects write transforms through `gsap.quickTo` or refs.
-- **Theme flips.** Each section declares `data-chrome="dark" | "light"`; the bezel and nav follow the section under the nav line.
-- **Properties.** Animate `transform`, `opacity` and `clip-path`. Gate hover motion behind `(hover: hover) and (pointer: fine)`.
+- **Colour.** White paper and one blue ink. Every colour is a token in `src/index.css`; the default Tailwind palette is switched off.
+- **Scroll scenes.** A tall section with a sticky child reports 0..1 progress. Scenes ease towards that value every frame, so they never snap.
+- **Loading.** three.js and the models load only when a scene is near the screen. Rendering stops when it leaves.
+- **Reduced motion.** Figures hold still, and the globe, particle and wheel scenes become ordinary sections.
+- **Adding a project.** Add it to `src/data/index.ts`. The globe uses 25 covers in a 5x5 atlas, so raise `ATLAS` in `WorkWheel.ts` to go past that. The wheel shows the ids in `PICK_IDS` in `Work.tsx`.
+
+## Credits
+
+The horse, eagle, lion, crab and shell are scans from [Three D Scans](https://threedscans.com/). The octopus is generated in code. Land outlines come from Natural Earth.

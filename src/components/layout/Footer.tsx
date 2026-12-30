@@ -1,105 +1,74 @@
 import { useRef } from 'react';
-import { ArrowUp, ArrowUpRight } from '@phosphor-icons/react';
+import { ArrowUp } from '@phosphor-icons/react';
 import { gsap, useGSAP } from '../../motion/gsap';
-import { MQ } from '../../motion/tokens';
-import { CONTACT } from '../../data/contact';
+import { CONTACT, openQuote } from '../../data/contact';
 import { useScrollApi } from '../../motion/scrollContext';
-import Magnetic from '../ui/Magnetic';
-import SplitReveal from '../ui/SplitReveal';
+import { FIGURES } from '../../engrave/figures';
+import TransitionLink from '../chrome/TransitionLink';
+import Engraving from '../ui/Engraving';
+import Rosette from '../ui/Rosette';
 
-/** Text that rolls up to a duplicate of itself on hover. */
-function RollLink({ href, children, external }: { href: string; children: string; external?: boolean }) {
-  return (
-    <a
-      href={href}
-      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className="group relative inline-block overflow-hidden py-1 font-semibold"
-    >
-      <span className="block transition-transform duration-500 ease-(--ease-out) group-hover:-translate-y-full">{children}</span>
-      <span aria-hidden className="absolute inset-x-0 top-full block py-1 transition-transform duration-500 ease-(--ease-out) group-hover:-translate-y-full">
-        {children}
-      </span>
-    </a>
-  );
-}
+const none = () => 0;
+const PAGES = [
+  { label: 'Work', to: '/work' }, { label: 'Services', to: '/#services' }, { label: 'Process', to: '/#process' }, { label: 'Team', to: '/team' }, { label: 'Pricing', to: '/pricing' },
+];
 
-/** The lime panel opens out to full width as it arrives; the background words drift. */
 export default function Footer() {
   const root = useRef<HTMLElement>(null);
   const { scrollTo } = useScrollApi();
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add(MQ.desktop, () => {
-        gsap.fromTo(
-          root.current,
-          { clipPath: 'inset(0% 6% 0% 6% round 3rem)' },
-          { clipPath: 'inset(0% 0% 0% 0% round 2rem)', ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'top 35%', scrub: true } },
-        );
-        gsap.fromTo('.footer-bg', { xPercent: 8 }, { xPercent: -10, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom bottom', scrub: true } });
+  // The crab patrols the top edge of the footer.
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const walk = gsap.fromTo('.patrol', { x: () => window.innerWidth * 0.04 }, {
+        x: () => window.innerWidth * 0.96 - (root.current?.querySelector<HTMLElement>('.patrol')?.offsetWidth ?? 0),
+        duration: 26, ease: 'sine.inOut', repeat: -1, yoyo: true, paused: true,
+        scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', toggleActions: 'play pause resume pause', invalidateOnRefresh: true },
       });
-      return () => mm.revert();
-    },
-    { scope: root },
-  );
+      return () => walk.kill();
+    });
+    return () => mm.revert();
+  }, { scope: root });
 
   return (
-    <footer
-      ref={root}
-      id="contact"
-      data-chrome="dark"
-      data-surface="lime"
-      className="relative mt-(--bezel) overflow-hidden rounded-[1.25rem] bg-lime px-0 pb-10 pt-24 text-ink md:rounded-[2rem] md:pb-12 md:pt-36"
-    >
-      <span aria-hidden className="footer-bg pointer-events-none absolute left-0 top-[18%] select-none whitespace-nowrap font-display text-[26vw] font-bold leading-none tracking-[-0.06em] text-ink/[0.06]">
-        Let&apos;s build
-      </span>
-
-      <div className="container-x relative">
-        <div className="flex flex-col gap-12 md:flex-row md:items-end md:justify-between">
-          <SplitReveal as="h2" by="chars" className="text-display text-[clamp(4rem,13vw,13rem)] leading-[0.85]">
-            Got a project?
-          </SplitReveal>
-
-          <Magnetic strength={0.3} className="inline-block shrink-0 self-start md:self-auto">
-            <a
-              href={`mailto:${CONTACT.email}`}
-              data-cursor="link"
-              className="pressable group grid size-40 place-items-center rounded-full bg-ink text-lime md:size-56"
-            >
-              <span className="flex flex-col items-center gap-2 text-base font-semibold md:text-lg">
-                Email us
-                <ArrowUpRight size={30} weight="bold" className="transition-transform duration-500 ease-(--ease-out) group-hover:rotate-45" />
-              </span>
-            </a>
-          </Magnetic>
+    <footer ref={root} id="contact" className="relative pt-40 md:pt-56">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 overflow-hidden md:h-56" aria-hidden>
+        <div className="patrol absolute bottom-[-3.1rem] left-0 size-56 md:bottom-[-4.4rem] md:size-80">
+          <Engraving pose={FIGURES.crabWalk} cell={none} className="size-full" />
         </div>
+      </div>
+      <div data-surface="ink" className="relative overflow-hidden bg-ink text-white">
+        <Rosette inner={0.42} petals={24} strands={14} className="rosette-turn pointer-events-none absolute -right-[18vw] -top-[14vw] w-[62vw] text-white/30 max-md:-right-[50vw] max-md:w-[120vw]" />
+        <div className="wrap relative pb-10 pt-20 md:pt-28">
+          <h2 className="max-w-[12ch] text-display">Tell us what you want to build</h2>
+          <p className="mt-6 max-w-[42ch] text-lead">An engineer reads every request and replies within one working day.</p>
+          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
+            <button type="button" onClick={openQuote} className="btn btn-paper">Get a quote</button>
+            <a href={`mailto:${CONTACT.email}`} className="link text-lead">{CONTACT.email}</a>
+          </div>
 
-        <div className="mt-20 grid gap-10 border-t border-ink/20 pt-10 md:mt-28 md:grid-cols-12">
-          <div className="md:col-span-4">
-            <p className="font-display text-3xl font-bold tracking-[-0.04em]">AXORAA©</p>
-            <p className="mt-1 text-ink/65">{CONTACT.city}</p>
+          <div className="mt-24 grid gap-10 border-t border-white/35 pt-8 sm:grid-cols-2 md:mt-32 lg:grid-cols-4">
+            <div>
+              <p className="font-medium">Axoraa</p>
+              <p className="mt-2">{CONTACT.city}</p>
+            </div>
+            <div className="flex flex-col items-start gap-2">
+              <a href={CONTACT.phoneHref} className="link tabular">{CONTACT.phoneDisplay}</a>
+              <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" className="link">WhatsApp</a>
+            </div>
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-2">
+              {PAGES.map((p) => <li key={p.to}><TransitionLink to={p.to} className="link">{p.label}</TransitionLink></li>)}
+            </ul>
+            <div className="flex flex-col items-start gap-2">
+              <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer" className="link">LinkedIn</a>
+              <a href={CONTACT.github} target="_blank" rel="noopener noreferrer" className="link">GitHub</a>
+            </div>
           </div>
-          <div className="flex flex-col gap-1 md:col-span-4">
-            <RollLink href={`mailto:${CONTACT.email}`}>{CONTACT.email}</RollLink>
-            <RollLink href={CONTACT.phoneHref}>{CONTACT.phoneDisplay}</RollLink>
+          <div className="mt-14 flex flex-wrap items-center justify-between gap-4 text-sm">
+            <p>© 2026 Axoraa. Sculpture scans by <a href="https://threedscans.com/" target="_blank" rel="noopener noreferrer" className="link">Three D Scans</a>.</p>
+            <button type="button" onClick={() => scrollTo(0)} className="inline-flex min-h-11 items-center gap-2 font-medium">Back to top <ArrowUp size={16} /></button>
           </div>
-          <div className="flex gap-8 md:col-span-4 md:justify-end">
-            <RollLink href={CONTACT.linkedin} external>LinkedIn</RollLink>
-            <RollLink href={CONTACT.github} external>GitHub</RollLink>
-          </div>
-        </div>
-
-        <div className="mt-12 flex items-center justify-between text-sm text-ink/60">
-          <span>© 2026 Axoraa</span>
-          <button
-            type="button"
-            onClick={() => scrollTo(0)}
-            className="pressable inline-flex items-center gap-2 rounded-full px-4 py-2 font-semibold text-ink ring-1 ring-ink/20 transition-colors duration-200 hover:bg-ink hover:text-lime"
-          >
-            Back to top <ArrowUp size={14} weight="bold" />
-          </button>
         </div>
       </div>
     </footer>

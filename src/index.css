@@ -1,110 +1,72 @@
-@import "@fontsource-variable/bricolage-grotesque/opsz.css";
-@import "@fontsource-variable/plus-jakarta-sans/wght.css";
+@import "@fontsource-variable/host-grotesk/wght.css";
 @import "tailwindcss";
 
-/* Palette is locked to the original brand: off-black, black, white, paper, lime, cyan. */
-@theme {
-  --color-ink: #0a0a0a;
-  --color-paper: #fafafa;
-  --color-lime: #ccff00;
-  --color-cyan: #00f0ff;
+/* The work wheel sits beside its list on wide screens and above it on tall ones (0.9 matches WorkWheel.ts). */
+@custom-variant beside (@media (min-aspect-ratio: 9/10));
+@custom-variant above (@media (max-aspect-ratio: 9/10));
 
-  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
-  --font-display: 'Bricolage Grotesque Variable', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+/* One ink on white paper. Everything is a tint or a shade of the same blue. */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-ink: #1540ee;
+  --color-deep: #071c86;
+  --color-text: #0a1440;
+  --color-soft: #4a5683;
+  --color-wash: #eaf0ff;
+  --color-tint: #c8d7ff;
+  --color-rule: #cdd8f8;
+
+  --font-sans: 'Host Grotesk Variable', system-ui, sans-serif;
+
+  --text-display: clamp(2.6rem, 5.6vw, 5.5rem);
+  --text-display--line-height: 1;
+  --text-title: clamp(2.1rem, 4.2vw, 4rem);
+  --text-title--line-height: 1.04;
+  --text-head: clamp(1.4rem, 2vw, 1.85rem);
+  --text-head--line-height: 1.2;
+  --text-lead: clamp(1.1rem, 1.35vw, 1.3rem);
+  --text-lead--line-height: 1.5;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root {
-  /* Systemic layers only. */
-  --z-content: 1;
-  --z-float: 30;
   --z-chrome: 40;
-  --z-grain: 50;
   --z-menu: 60;
   --z-modal: 70;
   --z-curtain: 80;
-  --z-preloader: 90;
-  --z-cursor: 100;
-
-  --bezel: 0.75rem;
-  --focus: var(--color-lime);
-  --chrome: var(--color-ink);
-  --chrome-ink: #ffffff;
-}
-
-@media (min-width: 768px) {
-  :root { --bezel: 1.25rem; }
-}
-
-/* The bezel and nav take the opposite tone of the section under the nav line. */
-html[data-chrome='light'] { --chrome: #ffffff; --chrome-ink: var(--color-ink); }
-
-[data-surface='light'],
-[data-surface='lime'] {
+  --z-skip: 100;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --nav: 4rem;
   --focus: var(--color-ink);
 }
+[data-surface='ink'] { --focus: #ffffff; }
 
 @layer base {
   html {
-    background: var(--color-ink);
-    color-scheme: dark;
+    background: #fff;
+    color-scheme: light;
+    scrollbar-color: var(--color-ink) var(--color-wash);
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
   }
-
   body {
-    @apply bg-ink text-white antialiased;
+    @apply bg-white text-text antialiased;
     font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
     overflow-x: clip;
-    text-rendering: optimizeLegibility;
   }
-
-  h1, h2, h3, h4 {
-    font-family: var(--font-display);
-    font-optical-sizing: auto;
-    text-wrap: balance;
-  }
-
+  h1, h2, h3 { font-weight: 450; letter-spacing: -0.035em; text-wrap: balance; }
   p { text-wrap: pretty; }
+  ::selection { background: var(--color-ink); color: #fff; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  button, a { touch-action: manipulation; }
+  button { cursor: pointer; }
+  input, textarea { font-size: 16px; caret-color: var(--color-ink); }
 
-  ::selection {
-    background: var(--color-lime);
-    color: var(--color-ink);
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 3px;
-    border-radius: 4px;
-  }
-
-  button, a, [role='button'], [role='slider'] {
-    touch-action: manipulation;
-  }
-
-  button, [role='button'], [role='slider'] {
-    -webkit-user-select: none;
-    user-select: none;
-  }
-
-  input, textarea, select {
-    font-size: 16px;
-  }
-
-  /* Custom cursor: only on mouse devices, only while the pointer is in use. */
-  html.has-cursor,
-  html.has-cursor * {
-    cursor: none !important;
-  }
-  html.has-cursor input,
-  html.has-cursor textarea {
-    cursor: text !important;
-  }
-
-  /* Lenis */
   html.lenis, html.lenis body { height: auto; }
   .lenis.lenis-smooth { scroll-behavior: auto !important; }
   .lenis.lenis-stopped { overflow: clip; }
@@ -112,77 +74,76 @@ html[data-chrome='light'] { --chrome: #ffffff; --chrome-ink: var(--color-ink); }
   html.scroll-locked { overflow: hidden; }
 }
 
-@utility container-x {
+@utility wrap {
   width: 100%;
-  max-width: 1440px;
+  max-width: 1680px;
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 4rem);
+  padding-inline: var(--gutter);
 }
+@utility tabular { font-variant-numeric: tabular-nums; }
 
-@utility text-display {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 0.92;
-}
-
-@utility tabular {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Animated underline for text links. */
-@utility link-line {
-  background-image: linear-gradient(currentColor, currentColor);
-  background-size: 0% 1px;
-  background-position: 100% 100%;
-  background-repeat: no-repeat;
-  transition: background-size 400ms var(--ease-out);
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      background-size: 100% 1px;
-      background-position: 0% 100%;
-    }
-  }
-}
-
-/* Press feedback for every pressable surface. */
-@utility pressable {
-  transition: transform 160ms var(--ease-out);
-  &:active { transform: scale(0.97); }
+/* Links: the underline is always there and thickens when you point at it. */
+@utility link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-thickness 200ms var(--ease-out);
+  &:hover { text-decoration-thickness: 2px; }
 }
 
 @layer components {
-  .grain {
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-grain);
-    pointer-events: none;
-    opacity: 0.045;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Room for descenders inside the line masks. */
+  .hero-title > div { padding-bottom: 0.14em; margin-bottom: -0.14em; }
+
+  /* Buttons are tiles: hovering turns the tile over from the left. */
+  .btn {
+    --from: var(--color-ink);
+    --to: var(--color-deep);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    padding: 0.8rem 1.5rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: #fff;
+    background: linear-gradient(90deg, var(--to) 50%, var(--from) 50%) 100% 0 / 201% 100% no-repeat;
+    transition: background-position 480ms var(--ease-out), color 260ms var(--ease-out), scale 160ms var(--ease-out);
+    &:active { scale: 0.98; }
+    &:disabled { opacity: 0.6; cursor: progress; }
+  }
+  .btn-line { --from: #fff; --to: var(--color-ink); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
+  .btn-paper { --from: #fff; --to: var(--color-deep); color: var(--color-ink); }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover { background-position: 0 0; }
+    .btn-line:hover, .btn-paper:hover { color: #fff; }
   }
 
-  /* Packets travelling along an infrastructure path (Expertise). */
-  .traffic {
-    stroke-dasharray: 10 15;
-    animation: traffic 1.2s linear infinite;
-  }
-  @keyframes traffic {
-    to { stroke-dashoffset: -50; }
+  /* The faint tile grid the hero is set on. */
+  .tile-grid {
+    background-image: linear-gradient(to right, var(--color-wash) 1px, transparent 1px), linear-gradient(to bottom, var(--color-wash) 1px, transparent 1px);
+    background-size: var(--cell) var(--cell);
   }
 
-  /* Split-text lines are masked so words rise from behind a baseline. */
-  .split-mask {
-    overflow: clip;
-    padding-bottom: 0.08em;
-    margin-bottom: -0.08em;
+  .field {
+    width: 100%;
+    border: 1px solid var(--color-tint);
+    background: #fff;
+    padding: 0.8rem 1rem;
+    color: var(--color-text);
+    transition: border-color 200ms, box-shadow 200ms;
+    &::placeholder { color: #5d6993; }
+    &:hover { border-color: var(--color-ink); }
+    &:focus { outline: none; border-color: var(--color-ink); box-shadow: 0 0 0 1px var(--color-ink); }
+    &[aria-invalid='true'] { border-color: #b3123a; }
   }
+
+  .rosette-turn { animation: rosette 90s linear infinite; }
+  @keyframes rosette { to { rotate: 360deg; } }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-  }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
 }
