@@ -7,54 +7,94 @@ const CAM = 11;
 const COLS = 14;
 const ROWS = 7;
 const SLOTS = 20;
-const SUB = 10;
+const SUB = 8;
 const ATLAS = 5;
 
 const VERT = /* glsl */ `
 attribute vec2 st;attribute vec4 cell;attribute vec2 slot;
-uniform float uSpin,uTilt,uR,uMorph,uSel,uPick,uFlip,uSide;
+uniform float uSpin,uTilt,uR,uMorph;uniform float uSel,uPick;
 uniform vec3 uGlobe,uRing;uniform vec2 uRad;
-varying vec2 vSt,vCell;varying float vFace,vPick,vM,vKeep;
+varying vec2 vSt,vCell,vN;varying float vFace,vM,vKeep;
 void main(){
   vSt=st;vCell=cell.zw;
-  float lon=cell.x+(st.x-.5)*(6.28318/${COLS}.)*.9;
-  float lat=cell.y+(st.y-.5)*.36*.9;
+  float lon=cell.x+(st.x-.5)*(6.28318/${COLS}.)*.93;
+  float lat=cell.y+(st.y-.5)*.36*.93;
   vec3 n=vec3(cos(lat)*sin(lon+uSpin),sin(lat),cos(lat)*cos(lon+uSpin));
   float ct=cos(uTilt),s=sin(uTilt);
   n=vec3(n.x,ct*n.y-s*n.z,s*n.y+ct*n.z);
   vec3 g=n*uR+uGlobe;
+  vN=n.xy;
   vFace=dot(n,normalize(vec3(0.,0.,${CAM}.)-g));
   float keep=slot.y;
   float m=smoothstep(slot.x/${SLOTS}.*.35,slot.x/${SLOTS}.*.35+.65,uMorph);
   float off=mod(slot.x-uSel+${SLOTS / 2}.,${SLOTS}.)-${SLOTS / 2}.;
-  float pick=smoothstep(.75,.0,abs(off))*uPick*keep;
-  float grow=1.+pick*.16;
-  float ang=uSide-off*(6.28318/${SLOTS}.)-(st.x-.5)*(6.28318/${SLOTS}.)*.92*grow*uFlip;
-  float rad=mix(uRad.x,uRad.y,.5)+(st.y-.5)*(uRad.y-uRad.x)*grow*uFlip+pick*.2;
-  vec3 w=uRing+vec3(cos(ang)*rad,sin(ang)*rad,pick*.05);
-  // Tiles that are not on the wheel fall away as the globe opens.
-  vec3 gone=g*vec3(1.6,1.6,1.)+vec3(0.,0.,-6.*uMorph);
-  vec3 p=mix(mix(gone,g,1.-uMorph),mix(g,w,m),keep);
-  vPick=pick;vM=m*keep;vKeep=keep;
+  // The next project comes down from above, the way the crane's feet push the wheel.
+  float ang=off*(6.28318/${SLOTS}.)-(st.x-.5)*(6.28318/${SLOTS}.)*.94;
+  float rad=mix(uRad.x,uRad.y,.5)+(st.y-.5)*(uRad.y-uRad.x);
+  vec3 w=uRing+vec3(cos(ang)*rad,sin(ang)*rad,0.);
+  vec3 lift=vec3(0.,0.,sin(3.14159*m)*1.6);
+  vec3 p=mix(g,mix(g,w,m)+lift,keep);
+  vM=m*keep;vKeep=keep;
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
 }`;
 const FRAG = /* glsl */ `
 precision highp float;
-uniform sampler2D uAtlas;uniform float uMorph,uPick,uIn;uniform vec3 uFlood,uDeep;
-varying vec2 vSt,vCell;varying float vFace,vPick,vM,vKeep;
+uniform sampler2D uAtlas;uniform float uMorph,uIn;uniform vec3 uInk,uWash;
+varying vec2 vSt,vCell,vN;varying float vFace,vM,vKeep;
 void main(){
   float face=mix(vFace,1.,vM);
   if(face<.02)discard;
-  float a=vKeep>.5?1.:1.-smoothstep(.0,.45,uMorph);
-  if(a<.01)discard;
+  // Squares that are not on the wheel shrink away inside their frames.
+  float gone=(1.-vKeep)*smoothstep(0.,.5,uMorph);
+  vec2 c0=abs(vSt-.5);
+  if(max(c0.x,c0.y)>.5*(1.-gone)||gone>.99)discard;
   vec2 e=vec2(.006);
   vec2 uv=(vCell+mix(e,1.-e,vSt))/${ATLAS}.;
   vec3 c=texture2D(uAtlas,uv).rgb;
-  c=mix(uDeep,c,mix(smoothstep(.0,.6,face),1.,vM)*.94+.02);
-  c=mix(c,mix(uFlood,c,.55),uPick*(1.-vPick)*vM);
-  gl_FragColor=vec4(mix(uFlood,c,a*uIn),1.);
+  // Flat wash and a hatch on the side away from the light, as on the other drawings.
+  float tone=clamp(.55-dot(vN,vec2(-.5,.62))*.55-(face-.6)*.5,0.,1.)*(1.-vM);
+  c=mix(c,c*uWash,smoothstep(.42,.5,tone));
+  float h=abs(fract((gl_FragCoord.x+gl_FragCoord.y)/9.)-.5)*2.;
+  c=mix(c,uInk,smoothstep(.62,.95,tone)*step(h,.62)*.9);
+  gl_FragColor=vec4(c,1.)*uIn;
 }`;
 
+/** Redraws a screenshot as an engraving: ink lines on paper that swell where the picture is dark. */
+function engrave(ctx: CanvasRenderingContext2D, x0: number, y0: number, w: number, h: number) {
+  const im = ctx.getImageData(x0, y0, w, h);
+  const d = im.data;
+  const L = new Float32Array(w * h);
+  let mean = 0;
+  for (let i = 0; i < L.length; i++) { L[i] = (d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11) / 255; mean += L[i]; }
+  // Dark sites print as their negative, so every plate stays mostly paper.
+  if (mean / L.length < 0.45) for (let i = 0; i < L.length; i++) L[i] = 1 - L[i];
+  const sorted = Float32Array.from(L).sort();
+  const lo = sorted[Math.floor(L.length * 0.03)], hi = Math.max(lo + 0.2, sorted[Math.floor(L.length * 0.8)]);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x;
+    const dark = 1 - Math.min(1, Math.max(0, (L[i] - lo) / (hi - lo)));
+    const v = ((y + Math.sin(x * 0.035) * 2.2) / 5) % 1;
+    const line = Math.abs((v + 1) % 1 - 0.5) * 2;
+    const solid = Math.max(0, (dark - 0.72) / 0.28);
+    const ink = Math.max(solid, Math.min(1, Math.max(0, (dark * 1.05 - line) * 3)));
+    d[i * 4] = 255 - ink * 224; d[i * 4 + 1] = 255 - ink * 192; d[i * 4 + 2] = 255 - ink * 17;
+  }
+  ctx.putImageData(im, x0, y0);
+  ctx.strokeStyle = '#1f3fee'; ctx.lineWidth = 5; ctx.strokeRect(x0 + 4, y0 + 4, w - 8, h - 8);
+}
+
+export interface Dial {
+  /** Fractional position in the list of picks. */
+  sel: number;
+  /** 0 globe, 1 wheel. */
+  morph: number;
+  open: number;
+  progress: number;
+  /** Hub of the wheel and its inner and outer edge, in px. */
+  x: number; y: number; inner: number; outer: number;
+  /** The globe as seen, in px. */
+  globe: { x: number; y: number; r: number };
+}
 export interface WheelHandle {
   setProgress: (p: number) => void;
   dispose: () => void;
@@ -65,11 +105,10 @@ export interface WheelOptions {
   covers: string[];
   /** Indices into covers that sit on the wheel, in order. */
   picks: number[];
-  /** Called every frame with the selected position (fractional), how open the wheel is, and the wheel's hub in px. */
-  onFrame: (sel: number, open: number, hub: { x: number; y: number; r: number }) => void;
+  onFrame: (d: Dial, dt: number) => void;
 }
 
-/** A globe of project covers that rolls up, fills the view, then unrolls into a selector wheel. */
+/** A globe papered with engraved project covers, which peel off and settle into a dial. */
 export function workWheel(canvas: HTMLCanvasElement, opts: WheelOptions): WheelHandle {
   const r = new WebGLRenderer({ canvas, alpha: true, antialias: true });
   r.outputColorSpace = LinearSRGBColorSpace;
@@ -117,8 +156,8 @@ export function workWheel(canvas: HTMLCanvasElement, opts: WheelOptions): WheelH
   const sheet = document.createElement('canvas');
   sheet.width = tw * ATLAS;
   sheet.height = th * ATLAS;
-  const ctx = sheet.getContext('2d')!;
-  ctx.fillStyle = '#0a2ab8';
+  const ctx = sheet.getContext('2d', { willReadFrequently: true })!;
+  ctx.fillStyle = '#dfe7ff';
   ctx.fillRect(0, 0, sheet.width, sheet.height);
   const atlas = new CanvasTexture(sheet);
   atlas.minFilter = LinearMipmapLinearFilter;
@@ -132,6 +171,7 @@ export function workWheel(canvas: HTMLCanvasElement, opts: WheelOptions): WheelH
     im.onload = () => {
       if (dead) return;
       ctx.drawImage(im, (i % ATLAS) * tw, Math.floor(i / ATLAS) * th, tw, th);
+      engrave(ctx, (i % ATLAS) * tw, Math.floor(i / ATLAS) * th, tw, th);
       dirty = true;
     };
     im.src = src;
@@ -140,10 +180,10 @@ export function workWheel(canvas: HTMLCanvasElement, opts: WheelOptions): WheelH
   const col = (h: string) => ({ value: new Color().setStyle(h, LinearSRGBColorSpace) });
   const u = {
     uAtlas: { value: atlas }, uSpin: { value: 0 }, uTilt: { value: 0.1 }, uR: { value: 4 }, uMorph: { value: 0 }, uSel: { value: 0 }, uPick: { value: 0 },
-    uFlip: { value: 1 }, uSide: { value: 0 }, uIn: { value: 0 }, uGlobe: { value: { x: 0, y: 0, z: 0 } }, uRing: { value: { x: 0, y: 0, z: 0 } }, uRad: { value: new Vector2(2, 2.6) },
-    uFlood: col('#1f3fee'), uDeep: col('#0a2ab8'),
+    uIn: { value: 0 }, uGlobe: { value: { x: 0, y: 0, z: 0 } }, uRing: { value: { x: 0, y: 0, z: 0 } }, uRad: { value: new Vector2(2, 2.6) },
+    uInk: col('#1f3fee'), uWash: col('#bccbff'),
   };
-  const mat = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, side: 2 });
+  const mat = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, side: 2, transparent: true, premultipliedAlpha: true });
   const mesh = new Mesh(g, mat);
   mesh.frustumCulled = false;
   scene.add(mesh);
@@ -160,37 +200,38 @@ export function workWheel(canvas: HTMLCanvasElement, opts: WheelOptions): WheelH
       const aspect = W / H;
       const narrow = aspect < 0.9;
       const vw = VIEW * aspect;
-      const rise = ramp(0, 0.2, p);
-      const zoom = ramp(0.13, 0.3, p);
-      const morph = clamp01((p - 0.29) / 0.17);
-      spin += dt * 0.09 * (1 - morph);
-      const R = 3.7;
+      const rise = ramp(0.02, 0.26, p);
+      const morph = clamp01((p - 0.28) / 0.16);
+      spin -= dt * 0.12 * (1 - morph);
+      // The wheel: beside the list on a wide screen, above it on a narrow one.
+      const outer = narrow ? Math.min(vw * 0.37, VIEW * 0.24) : Math.min(VIEW * 0.415, vw * 0.235);
+      const inner = outer * 0.755;
+      const hx = narrow ? -vw * 0.09 : -vw * 0.5 + outer + Math.max(0.42, vw * 0.045);
+      const hy = narrow ? VIEW * 0.12 : -0.14;
+      const R0 = narrow ? Math.min(3.7, vw * 0.85) : 3.7;
+      const R = R0 + (inner * 0.86 - R0) * rise;
+      const gx = hx * rise;
+      const gy = -(R0 + (narrow ? 0.9 : 0.55)) * (1 - rise) + (hy - inner * 0.95) * rise;
       u.uR.value = R;
-      u.uGlobe.value = { x: 0, y: -(R + 0.35) * (1 - rise), z: -R + zoom * 4.6 * (1 - ramp(0.2, 0.9, morph)) };
-      u.uSpin.value = spin + p * 3.4;
-      u.uTilt.value = 0.38 * (1 - rise);
+      u.uGlobe.value = { x: gx, y: gy, z: 0 };
+      u.uSpin.value = spin - p * 7;
+      u.uTilt.value = 0.3;
       u.uMorph.value = morph * morph * (3 - 2 * morph);
       u.uIn.value = fade;
       // Selection dwells on each project, then moves on.
       const raw = clamp01((p - 0.47) / 0.5) * last;
       const f = raw - Math.floor(raw);
-      sel = damp(sel, Math.floor(raw) + ramp(0.22, 0.78, f), 11, dt);
+      sel = damp(sel, Math.floor(raw) + ramp(0.25, 0.75, f), 11, dt);
       u.uSel.value = sel;
-      u.uPick.value = ramp(0.42, 0.47, p);
-      if (narrow) {
-        const o = Math.min(vw * 0.6, VIEW * 0.285);
-        u.uRad.value.set(o * 0.78, o);
-        u.uRing.value = { x: 0, y: VIEW * 0.17, z: 0 };
-        u.uSide.value = -Math.PI / 2;
-        u.uFlip.value = -1;
-      } else {
-        u.uRad.value.set(1.98, 2.52);
-        u.uRing.value = { x: -Math.min(vw * 0.22, 2.7), y: 0, z: 0 };
-        u.uSide.value = 0;
-        u.uFlip.value = 1;
-      }
+      u.uRad.value.set(inner, outer);
+      u.uRing.value = { x: hx, y: hy, z: 0 };
       const k = H / VIEW;
-      opts.onFrame(sel, u.uPick.value, { x: W / 2 + u.uRing.value.x * k, y: H / 2 - u.uRing.value.y * k, r: (u.uRad.value.x - 0.12) * k });
+      const seen = CAM / Math.sqrt(CAM * CAM - R * R);
+      opts.onFrame({
+        sel, morph: u.uMorph.value, open: ramp(0.42, 0.47, p), progress: p,
+        x: W / 2 + hx * k, y: H / 2 - hy * k, inner: inner * k, outer: outer * k,
+        globe: { x: W / 2 + gx * k, y: H / 2 - gy * k, r: R * seen * k },
+      }, dt);
       r.render(scene, cam);
     },
     (w, h) => {
