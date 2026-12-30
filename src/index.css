@@ -9,20 +9,22 @@
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
-  --color-ink: #1540ee;
-  --color-deep: #071c86;
-  --color-text: #0a1440;
-  --color-soft: #4a5683;
+  --color-paper: #f4f6fb;
+  --color-ink: #1f3fee;
+  --color-night: #0a0c14;
+  --color-deep: #1226a8;
+  --color-text: #0b0e1a;
+  --color-soft: #454c66;
   --color-wash: #eaf0ff;
   --color-tint: #c8d7ff;
   --color-rule: #cdd8f8;
 
   --font-sans: 'Host Grotesk Variable', system-ui, sans-serif;
 
-  --text-display: clamp(2.6rem, 5.6vw, 5.5rem);
-  --text-display--line-height: 1;
-  --text-title: clamp(2.1rem, 4.2vw, 4rem);
-  --text-title--line-height: 1.04;
+  --text-display: clamp(2.35rem, 4.3vw, 5.4rem);
+  --text-display--line-height: 1.08;
+  --text-title: clamp(2rem, 3.5vw, 4.4rem);
+  --text-title--line-height: 1.1;
   --text-head: clamp(1.4rem, 2vw, 1.85rem);
   --text-head--line-height: 1.2;
   --text-lead: clamp(1.1rem, 1.35vw, 1.3rem);
@@ -38,28 +40,31 @@
   --z-modal: 70;
   --z-curtain: 80;
   --z-skip: 100;
-  --gutter: clamp(1.25rem, 4vw, 4rem);
-  --nav: 4rem;
+  /* The page is laid on tiles: 20 across, or 8 on a phone. */
+  --u: 5vw;
+  --gutter: var(--u);
+  --nav: max(var(--u), 3.75rem);
   --focus: var(--color-ink);
 }
+@media (max-width: 1023px) { :root { --u: 12.5vw; --gutter: calc(var(--u) / 2); --nav: clamp(3.75rem, var(--u), 4.5rem); } }
 [data-surface='ink'] { --focus: #ffffff; }
 
 @layer base {
   html {
-    background: #fff;
+    background: var(--color-paper);
     color-scheme: light;
     scrollbar-color: var(--color-ink) var(--color-wash);
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-white text-text antialiased;
+    @apply bg-paper text-text antialiased;
     font-family: var(--font-sans);
     font-size: 1.0625rem;
     line-height: 1.55;
     overflow-x: clip;
   }
-  h1, h2, h3 { font-weight: 450; letter-spacing: -0.035em; text-wrap: balance; }
+  h1, h2, h3 { font-weight: 400; letter-spacing: -0.03em; text-wrap: balance; }
   p { text-wrap: pretty; }
   ::selection { background: var(--color-ink); color: #fff; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
@@ -76,8 +81,7 @@
 
 @utility wrap {
   width: 100%;
-  max-width: 1680px;
-  margin-inline: auto;
+    margin-inline: auto;
   padding-inline: var(--gutter);
 }
 @utility tabular { font-variant-numeric: tabular-nums; }
@@ -95,37 +99,46 @@
   /* Room for descenders inside the line masks. */
   .hero-title > div { padding-bottom: 0.14em; margin-bottom: -0.14em; }
 
-  /* Buttons are tiles: hovering turns the tile over from the left. */
+  /* Buttons are tiles too: the filled one is labelled top left, the outlined one bottom right. */
   .btn {
     --from: var(--color-ink);
-    --to: var(--color-deep);
+    --to: var(--color-night);
     position: relative;
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    min-height: 3.25rem;
-    padding: 0.8rem 1.5rem;
-    font-weight: 500;
-    line-height: 1.2;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0.6rem;
+    min-width: clamp(8.75rem, calc(var(--u) * 2), 13rem);
+    min-height: clamp(4rem, var(--u), 6.5rem);
+    padding: 0.55rem 0.8rem 0.65rem;
+    line-height: 1.25;
+    text-align: left;
     color: #fff;
-    background: linear-gradient(90deg, var(--to) 50%, var(--from) 50%) 100% 0 / 201% 100% no-repeat;
-    transition: background-position 480ms var(--ease-out), color 260ms var(--ease-out), scale 160ms var(--ease-out);
-    &:active { scale: 0.98; }
+    background: linear-gradient(0deg, var(--to) 50%, var(--from) 50%) 0 0 / 100% 201% no-repeat;
+    transition: background-position 420ms var(--ease-out), color 220ms var(--ease-out);
     &:disabled { opacity: 0.6; cursor: progress; }
   }
-  .btn-line { --from: #fff; --to: var(--color-ink); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
-  .btn-paper { --from: #fff; --to: var(--color-deep); color: var(--color-ink); }
+  .btn-line { --from: #fff; --to: var(--color-ink); align-items: flex-end; justify-content: flex-end; text-align: right; color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
+  .btn-paper { --from: #fff; --to: var(--color-night); align-items: flex-end; justify-content: flex-end; color: var(--color-ink); }
+  .btn-night { --from: var(--color-night); --to: var(--color-ink); }
   @media (hover: hover) and (pointer: fine) {
-    .btn:hover { background-position: 0 0; }
+    .btn:hover { background-position: 0 100%; }
     .btn-line:hover, .btn-paper:hover { color: #fff; }
   }
 
-  /* The faint tile grid the hero is set on. */
-  .tile-grid {
-    background-image: linear-gradient(to right, var(--color-wash) 1px, transparent 1px), linear-gradient(to bottom, var(--color-wash) 1px, transparent 1px);
-    background-size: var(--cell) var(--cell);
+  /* Faint tile joints under every section. */
+  .joints {
+    background-image: linear-gradient(to right, rgb(31 63 238 / 0.07) 1px, transparent 1px), linear-gradient(to bottom, rgb(31 63 238 / 0.07) 1px, transparent 1px);
+    background-size: var(--u) var(--u);
   }
+  .joints-up { background-position: 0 100%; }
+
+  .tile { position: absolute; width: var(--u); height: var(--u); backface-visibility: hidden; }
+  .tile-ink { background: var(--color-ink); }
+  .tile-night { background: var(--color-night); }
+  .tile-line { background: var(--color-paper); box-shadow: inset 0 0 0 1px rgb(31 63 238 / 0.55); }
+  .tile-hatch { box-shadow: inset 0 0 0 1px rgb(31 63 238 / 0.55); background: repeating-linear-gradient(135deg, rgb(31 63 238 / 0.35) 0 1px, transparent 1px 7px) var(--color-paper); }
+  .tile-art { background: url('/art/tiles.webp') 0 0 / 600% 300%; box-shadow: inset 0 0 0 1px rgb(31 63 238 / 0.4); }
 
   .field {
     width: 100%;
@@ -140,10 +153,11 @@
     &[aria-invalid='true'] { border-color: #b3123a; }
   }
 
-  .rosette-turn { animation: rosette 90s linear infinite; }
-  @keyframes rosette { to { rotate: 360deg; } }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
 }
+
+.film { animation: film 46s linear infinite; }
+@keyframes film { to { transform: translateX(-50%); } }

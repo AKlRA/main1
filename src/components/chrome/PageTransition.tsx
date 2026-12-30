@@ -28,7 +28,8 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
         scrollTo(hash ? `#${hash}` : 0, { immediate: true });
       };
       if (targetPath === pathname) {
-        scrollTo(hash ? `#${hash}` : 0);
+        // Wait a frame: closing the menu releases the scroll lock, which would cancel the scroll.
+        void nextFrame().then(() => scrollTo(hash ? `#${hash}` : 0));
         return;
       }
       if (busy.current) return;

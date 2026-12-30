@@ -125,7 +125,7 @@ export default function Work() {
             return (
               <li key={it.id} className="absolute left-0 top-0 w-full">
                 <a href={it.link} target="_blank" rel="noopener noreferrer" onFocus={() => bring(i)} className="group relative flex -translate-y-1/2 flex-col items-center text-center beside:items-start beside:text-left">
-                  <span className="origin-left whitespace-nowrap text-[clamp(2.3rem,4.2vw,4.4rem)] font-[450] leading-none tracking-[-0.035em]">{it.title}</span>
+                  <span className="origin-left whitespace-nowrap text-[clamp(2.3rem,4.2vw,4.4rem)] font-normal leading-none tracking-[-0.035em]">{it.title}</span>
                   <span className="flex items-center gap-1.5 whitespace-nowrap text-base above:mt-3 beside:absolute beside:left-1 beside:top-full beside:mt-2" style={{ opacity: 'calc(var(--near) * 2 - 1)' }}>
                     {it.category}, {displayUrl(it.link)} <ArrowUpRight size={18} className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </span>

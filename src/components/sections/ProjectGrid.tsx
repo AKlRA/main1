@@ -21,7 +21,7 @@ export default function ProjectGrid({ items }: { items: Project[] }) {
             </span>
             <span className="mt-4 flex items-start justify-between gap-4">
               <span>
-                <span className="block text-head font-[450] tracking-[-0.025em] group-hover:text-ink">{p.title}</span>
+                <span className="block text-head font-normal tracking-[-0.025em] group-hover:text-ink">{p.title}</span>
                 <span className="mt-0.5 block text-soft">{displayUrl(p.link)}</span>
               </span>
               <ArrowUpRight size={24} className="mt-1 shrink-0 text-ink transition-transform duration-300 ease-(--ease-out) group-hover:-translate-y-1 group-hover:translate-x-1" />

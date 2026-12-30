@@ -2,7 +2,13 @@ import { useState } from 'react';
 import { Check, Minus } from '@phosphor-icons/react';
 import { pricingPlans } from '../../data';
 import { comparisonData, faqData, type PlanId, type Tier } from '../../data/pricing';
+import Crawl from '../ui/Crawl';
+import Tiles, { type Cell } from '../ui/Tiles';
 import { openQuote } from '../../data/contact';
+
+const WIDE: Cell[] = [[18, 1, 5], [19, 2, 'line'], [17, 2, 'line'], [19, 4, 'ink'], [18, 5, 3], [11, 2, 'line'], [12, 1, 9], [0, 4, 13], [0, 5, 'line'], [11, 5, 'ink']];
+const SMALL: Cell[] = [];
+const scale = (w: number) => Math.min(0.5, w * 0.00024);
 
 const PLANS: { id: PlanId; short: string }[] = [{ id: 'landing', short: 'Landing page' }, { id: 'custom', short: 'Custom website' }, { id: 'software', short: 'Software and CRM' }];
 
@@ -14,26 +20,32 @@ function Cell({ text, status }: { text: string; status: Tier }) {
 export default function Pricing() {
   const [shown, setShown] = useState<PlanId>('custom');
   return (
-    <div className="wrap pb-16 pt-36 md:pt-48">
+    <div className="joints relative overflow-clip px-(--gutter) pb-(--u)">
+      <Tiles cells={WIDE} small={SMALL} />
+      <div className="relative -mx-(--gutter) px-(--gutter) pt-[calc(var(--nav)+var(--u))] lg:h-[calc(var(--u)*7)]">
+      <Crawl creature="crab" scale={scale} home={[0.75, 0.62]} walk={[[0.76, 0.6], [0.62, 0.66], [0.86, 0.55]]} className="max-lg:hidden" />
+      <div className="relative lg:ml-(--u)">
       <h1 className="max-w-[13ch] text-display">Pay once and own what we build</h1>
       <p className="mt-7 max-w-[50ch] text-lead text-soft">One fixed price for the project and no subscription to us afterwards. Every plan includes three years of free maintenance.</p>
+      </div>
+      </div>
 
-      <ul className="mt-16 grid gap-px bg-rule outline outline-rule md:mt-24 lg:grid-cols-3">
+      <ul className="relative mt-10 grid gap-px bg-ink/50 outline outline-ink/50 lg:mt-0 lg:grid-cols-3">
         {pricingPlans.map((p) => (
-          <li key={p.id} data-surface={p.recommended ? 'ink' : undefined} className={`flex flex-col p-7 md:p-10 ${p.recommended ? 'bg-ink text-white' : 'bg-white'}`}>
+          <li key={p.id} data-surface={p.recommended ? 'ink' : undefined} className={`flex flex-col p-7 lg:p-10 ${p.recommended ? 'bg-ink text-white' : 'bg-paper'}`}>
             <h2 className="text-head">{p.name}</h2>
-            <p className="tabular mt-6 text-[clamp(1.9rem,2.7vw,2.75rem)] font-[450] leading-tight tracking-[-0.035em]">{p.price}</p>
+            <p className="tabular mt-6 text-[clamp(1.9rem,2.7vw,2.75rem)] leading-tight tracking-[-0.035em]">{p.price}</p>
             <p className={`tabular min-h-7 ${p.recommended ? '' : 'text-soft'}`}>{p.originalPrice && <>Usually <s>{p.originalPrice}</s></>}</p>
             <p className={`mt-6 ${p.recommended ? '' : 'text-soft'}`}>{p.description}</p>
             <ul className={`mb-10 mt-8 flex flex-col gap-3 border-t pt-7 ${p.recommended ? 'border-white/35' : 'border-rule'}`}>
               {p.features.map((f) => <li key={f} className="flex items-start gap-3"><Check size={18} weight="bold" className={`mt-1 shrink-0 ${p.recommended ? '' : 'text-ink'}`} /> {f}</li>)}
             </ul>
-            <button type="button" onClick={openQuote} className={`btn mt-auto ${p.recommended ? 'btn-paper' : 'btn-line'}`}>Get a quote</button>
+            <button type="button" onClick={openQuote} className={`btn mt-auto w-full ${p.recommended ? 'btn-paper' : 'btn-line'}`}>Get a quote</button>
           </li>
         ))}
       </ul>
 
-      <section className="mt-28 md:mt-40">
+      <section className="mt-28 lg:mt-40">
         <h2 className="text-title">Compare the plans</h2>
         <table className="mt-12 hidden w-full table-fixed border-collapse text-left lg:table">
           <thead>
@@ -63,7 +75,7 @@ export default function Pricing() {
         </div>
       </section>
 
-      <section className="mt-28 grid gap-10 md:mt-40 lg:grid-cols-12">
+      <section className="mt-28 grid gap-10 lg:mt-40 lg:grid-cols-12">
         <h2 className="text-title lg:col-span-4">Common questions</h2>
         <dl className="border-t border-rule lg:col-span-8">
           {faqData.map((f) => (

@@ -41,7 +41,7 @@ export default function CaseStudy() {
   };
 
   return (
-    <section className="bg-wash py-24 md:py-36">
+    <section className="border-t border-ink/50 py-[calc(var(--u)*1.5)]">
       <div className="wrap grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-7">
           <div
@@ -63,7 +63,7 @@ export default function CaseStudy() {
         <div className="flex flex-col justify-between gap-10 lg:col-span-5">
           <div>
             <h2 className="text-title">A new face for Zoviq</h2>
-            <blockquote className="mt-8 text-head font-[420] text-text">
+            <blockquote className="mt-8 text-head text-text">
               <p>“{t.content}”</p>
             </blockquote>
             <p className="mt-6">{t.clientName}, {t.clientRole.toLowerCase()} of {t.companyName}</p>

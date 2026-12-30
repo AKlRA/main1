@@ -56,7 +56,7 @@ export default function App() {
 
   return (
     <>
-      <a href="#main" className="btn fixed left-4 top-4 -translate-y-24 focus:translate-y-0" style={{ zIndex: 'var(--z-skip)' }}>Skip to content</a>
+      <a href="#main" className="btn fixed left-4 top-4 -translate-y-[calc(100%+2rem)] focus:translate-y-0" style={{ zIndex: 'var(--z-skip)' }}>Skip to content</a>
       <Navbar />
       <main id="main" key={pathname}>
         <Suspense fallback={<div className="min-h-[100svh]" />}>

@@ -141,7 +141,7 @@ export function workWheel(canvas: HTMLCanvasElement, opts: WheelOptions): WheelH
   const u = {
     uAtlas: { value: atlas }, uSpin: { value: 0 }, uTilt: { value: 0.1 }, uR: { value: 4 }, uMorph: { value: 0 }, uSel: { value: 0 }, uPick: { value: 0 },
     uFlip: { value: 1 }, uSide: { value: 0 }, uIn: { value: 0 }, uGlobe: { value: { x: 0, y: 0, z: 0 } }, uRing: { value: { x: 0, y: 0, z: 0 } }, uRad: { value: new Vector2(2, 2.6) },
-    uFlood: col('#1540ee'), uDeep: col('#0a2ab8'),
+    uFlood: col('#1f3fee'), uDeep: col('#0a2ab8'),
   };
   const mat = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, side: 2 });
   const mesh = new Mesh(g, mat);

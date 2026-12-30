@@ -1,59 +1,52 @@
-import { useRef } from 'react';
 import { ArrowUp } from '@phosphor-icons/react';
-import { gsap, useGSAP } from '../../motion/gsap';
 import { CONTACT, openQuote } from '../../data/contact';
 import { useScrollApi } from '../../motion/scrollContext';
-import { FIGURES } from '../../engrave/figures';
 import TransitionLink from '../chrome/TransitionLink';
-import Engraving from '../ui/Engraving';
-import Rosette from '../ui/Rosette';
+import Bend from '../ui/Bend';
+import Mark from '../ui/Mark';
+import Tiles, { type Cell } from '../ui/Tiles';
 
-const none = () => 0;
+const WIDE: Cell[] = [
+  [1, 1, 9], [2, 2, 'line'], [3, 1, 'ink'], [0, 3, 13], [5, 0, 'line'], [6, 1, 3],
+  [9, 2, 'line'], [18, 1, 0], [18, 2, 'line'], [19, 3, 'ink'], [12, 7, 'line'], [13, 8, 17], [15, 8, 'hatch', 2, 1], [18, 8, 4], [19, 7, 6], [11, 9, 'ink'], [17, 9, 'line'], [18, 9, 'ink', 2, 1], [10, 8, 11],
+];
+const SMALL: Cell[] = [[0, 0, 9], [1, 0, 'ink'], [6, 0, 5], [0, -2, 'line'], [7, -1, 'ink'], [6, -2, 6]];
 const PAGES = [
   { label: 'Work', to: '/work' }, { label: 'Services', to: '/#services' }, { label: 'Process', to: '/#process' }, { label: 'Team', to: '/team' }, { label: 'Pricing', to: '/pricing' },
 ];
 
 export default function Footer() {
-  const root = useRef<HTMLElement>(null);
   const { scrollTo } = useScrollApi();
-
-  // The crab patrols the top edge of the footer.
-  useGSAP(() => {
-    const mm = gsap.matchMedia();
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      const walk = gsap.fromTo('.patrol', { x: () => window.innerWidth * 0.04 }, {
-        x: () => window.innerWidth * 0.96 - (root.current?.querySelector<HTMLElement>('.patrol')?.offsetWidth ?? 0),
-        duration: 26, ease: 'sine.inOut', repeat: -1, yoyo: true, paused: true,
-        scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', toggleActions: 'play pause resume pause', invalidateOnRefresh: true },
-      });
-      return () => walk.kill();
-    });
-    return () => mm.revert();
-  }, { scope: root });
-
   return (
-    <footer ref={root} id="contact" className="relative pt-40 md:pt-56">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 overflow-hidden md:h-56" aria-hidden>
-        <div className="patrol absolute bottom-[-3.1rem] left-0 size-56 md:bottom-[-4.4rem] md:size-80">
-          <Engraving pose={FIGURES.crabWalk} cell={none} className="size-full" />
-        </div>
-      </div>
-      <div data-surface="ink" className="relative overflow-hidden bg-ink text-white">
-        <Rosette inner={0.42} petals={24} strands={14} className="rosette-turn pointer-events-none absolute -right-[18vw] -top-[14vw] w-[62vw] text-white/30 max-md:-right-[50vw] max-md:w-[120vw]" />
-        <div className="wrap relative pb-10 pt-20 md:pt-28">
-          <h2 className="max-w-[12ch] text-display">Tell us what you want to build</h2>
-          <p className="mt-6 max-w-[42ch] text-lead">An engineer reads every request and replies within one working day.</p>
-          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
-            <button type="button" onClick={openQuote} className="btn btn-paper">Get a quote</button>
-            <a href={`mailto:${CONTACT.email}`} className="link text-lead">{CONTACT.email}</a>
-          </div>
-
-          <div className="mt-24 grid gap-10 border-t border-white/35 pt-8 sm:grid-cols-2 md:mt-32 lg:grid-cols-4">
-            <div>
-              <p className="font-medium">Axoraa</p>
-              <p className="mt-2">{CONTACT.city}</p>
+    <footer id="contact" className="relative overflow-clip">
+      <section className="joints relative lg:h-[calc(var(--u)*10)]">
+        <Tiles cells={WIDE} small={SMALL} />
+        <div className="relative z-10 pt-[calc(var(--nav)+var(--u)/2)] lg:static lg:pt-0">
+          {/* The headline sits on a stepped block of tiles, which the trunk reaches for. */}
+          <div data-surface="ink" className="relative bg-ink text-white max-lg:mx-(--gutter) lg:absolute lg:left-[calc(var(--u)*10)] lg:top-[calc(var(--u)*2)] lg:h-[calc(var(--u)*4)] lg:w-[calc(var(--u)*8)]">
+            <span aria-hidden className="absolute -left-(--u) top-(--u) h-[calc(var(--u)*2)] w-(--u) bg-ink max-lg:hidden" />
+            <div className="flex h-full flex-col justify-center gap-[clamp(0.75rem,1.4vw,1.75rem)] p-6 text-right lg:px-(--u) lg:py-4">
+              <h2 className="text-display">Tell us what you <br className="max-lg:hidden" /><span className="font-semibold">want to build</span></h2>
+              <p className="ml-auto max-w-[36ch] text-lead">An engineer reads every request and replies within one working day.</p>
             </div>
+          </div>
+          <div className="flex justify-end max-lg:mx-(--gutter) lg:absolute lg:left-[calc(var(--u)*14)] lg:top-[calc(var(--u)*6)]">
+            <button type="button" onClick={openQuote} className="btn btn-night">Get a quote</button>
+            <TransitionLink to="/work" className="btn btn-line">See the work</TransitionLink>
+          </div>
+        </div>
+        <div className="relative z-10 mt-6 aspect-[1200/740] w-[145%] max-lg:-ml-[14%] lg:absolute lg:bottom-0 lg:left-[calc(var(--u)*-0.4)] lg:mt-0 lg:w-[calc(var(--u)*13.7)]">
+          <Bend figure="elephant" label="Engraving of an Indian elephant whose trunk follows your pointer" className="absolute inset-0 size-full" />
+        </div>
+      </section>
+
+      <div data-surface="ink" className="relative z-20 bg-night text-white">
+        <div className="grid lg:grid-cols-[calc(var(--u)*3)_1fr]">
+          <TransitionLink to="/" aria-label="Axoraa, home" className="grid h-[calc(var(--u)*3)] place-items-center bg-ink outline-offset-[-6px] max-lg:w-[calc(var(--u)*3)]"><Mark className="size-1/2" /></TransitionLink>
+          <div className="grid content-center gap-x-(--u) gap-y-8 px-(--gutter) py-10 sm:grid-cols-2 lg:grid-cols-4">
+            <div><p>Axoraa</p><p className="mt-2 text-white/75">{CONTACT.city}</p></div>
             <div className="flex flex-col items-start gap-2">
+              <a href={`mailto:${CONTACT.email}`} className="link">{CONTACT.email}</a>
               <a href={CONTACT.phoneHref} className="link tabular">{CONTACT.phoneDisplay}</a>
               <a href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener noreferrer" className="link">WhatsApp</a>
             </div>
@@ -65,10 +58,10 @@ export default function Footer() {
               <a href={CONTACT.github} target="_blank" rel="noopener noreferrer" className="link">GitHub</a>
             </div>
           </div>
-          <div className="mt-14 flex flex-wrap items-center justify-between gap-4 text-sm">
-            <p>© 2026 Axoraa. Sculpture scans by <a href="https://threedscans.com/" target="_blank" rel="noopener noreferrer" className="link">Three D Scans</a>.</p>
-            <button type="button" onClick={() => scrollTo(0)} className="inline-flex min-h-11 items-center gap-2 font-medium">Back to top <ArrowUp size={16} /></button>
-          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/15 px-(--gutter) py-3 text-sm text-white/75">
+          <p>© 2026 Axoraa. Engravings from the <a href="https://wellcomecollection.org/" target="_blank" rel="noopener noreferrer" className="link">Wellcome Collection</a>, the Cleveland Museum of Art and the Art Institute of Chicago.</p>
+          <button type="button" onClick={() => scrollTo(0)} className="inline-flex min-h-11 items-center gap-2 text-white">Back to top <ArrowUp size={16} /></button>
         </div>
       </div>
     </footer>

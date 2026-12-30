@@ -44,7 +44,7 @@ export interface GlobeHandle {
 /** A dotted globe that turns to Bengaluru, comes apart, and settles into words. */
 export async function particleGlobe(canvas: HTMLCanvasElement, marker: HTMLElement, lines: { wide: string[]; narrow: string[] }): Promise<GlobeHandle> {
   const [buf] = await Promise.all([
-    fetch('/models/land.bin').then((r) => { if (!r.ok) throw new Error('land'); return r.arrayBuffer(); }),
+    fetch('/art/land.bin').then((r) => { if (!r.ok) throw new Error('land'); return r.arrayBuffer(); }),
     document.fonts.load("500 100px 'Host Grotesk Variable'"),
   ]);
   const land = new Int16Array(buf);
@@ -90,7 +90,7 @@ export async function particleGlobe(canvas: HTMLCanvasElement, marker: HTMLEleme
   const u = {
     uSpin: { value: 0 }, uTilt: { value: 0.22 }, uR: { value: 200 }, uBurst: { value: 0 }, uForm: { value: 0 }, uTime: { value: 0 },
     uDpr: { value: dpr }, uIn: { value: 0 }, uCentre: { value: new Vector2() }, uPointer: { value: new Vector2(-1e5, -1e5) },
-    uInk: { value: new Color().setStyle('#1540ee', LinearSRGBColorSpace) },
+    uInk: { value: new Color().setStyle('#1f3fee', LinearSRGBColorSpace) },
   };
   const mat = new ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, transparent: true, depthTest: false, premultipliedAlpha: true });
   const points = new Points(g, mat);

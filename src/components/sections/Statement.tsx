@@ -55,14 +55,14 @@ export default function Statement() {
     );
   }
   return (
-    <section ref={root} id="about" className="relative h-[330vh]">
+    <section ref={root} id="about" className="relative h-[300vh] border-t border-ink/15">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <h2 className="sr-only">We refuse to build ordinary.</h2>
         <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
         <div ref={marker} aria-hidden className="pointer-events-none absolute left-0 top-0 opacity-0">
-          <span className="absolute -left-1.5 -top-1.5 size-3 bg-ink ring-4 ring-white" />
+          <span className="absolute -left-1.5 -top-1.5 size-3 bg-ink ring-4 ring-paper" />
           <span className="absolute left-3 top-0 h-px w-24 bg-ink max-md:hidden" />
-          <span className="absolute left-0 top-4 -translate-x-1/2 whitespace-nowrap bg-white px-2 font-medium text-ink md:left-28 md:top-0 md:-translate-y-1/2 md:translate-x-0">Built in Bengaluru</span>
+          <span className="absolute left-0 top-4 -translate-x-1/2 whitespace-nowrap bg-paper px-2 font-medium text-ink md:left-28 md:top-0 md:-translate-y-1/2 md:translate-x-0">Built in Bengaluru</span>
         </div>
         <p ref={after} className="absolute inset-x-0 bottom-[12svh] mx-auto max-w-[52ch] px-(--gutter) text-center text-lead text-soft opacity-0">{body}</p>
       </div>
