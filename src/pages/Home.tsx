@@ -1,4 +1,5 @@
 import Hero from '../components/sections/Hero';
+import Facts from '../components/sections/Facts';
 import Statement from '../components/sections/Statement';
 import Work from '../components/sections/Work';
 import Services from '../components/sections/Services';
@@ -16,6 +17,7 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <Facts />
       <Services />
       <Statement />
       <Work />

@@ -108,7 +108,7 @@ export interface Stage {
 export async function paperGlobe(canvas: HTMLCanvasElement, stage: Stage): Promise<PaperGlobe> {
   const land = new Image();
   land.src = '/art/land.webp';
-  await Promise.all([land.decode(), document.fonts.load("500 100px 'Special Gothic Variable'")]);
+  await Promise.all([land.decode(), document.fonts.load("400 100px 'Special Gothic Variable'")]);
   const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true });
   if (!gl) throw new Error('webgl2');
   const prog = gl.createProgram()!;
@@ -149,7 +149,7 @@ export async function paperGlobe(canvas: HTMLCanvasElement, stage: Stage): Promi
     const ctx = c.getContext('2d', { willReadFrequently: true })!;
     ctx.scale(dpr, dpr);
     const rows = W < 720 ? stage.lines.narrow : stage.lines.wide;
-    const font = (s: number) => { ctx.font = `500 ${s}px 'Special Gothic Variable'`; if ('fontStretch' in ctx) ctx.fontStretch = 'semi-condensed'; ctx.letterSpacing = `${-0.015 * s}px`; };
+    const font = (s: number) => { ctx.font = `400 ${s}px 'Special Gothic Variable'`; ctx.letterSpacing = `${-0.035 * s}px`; };
     font(100);
     const widest = Math.max(...rows.map((l) => ctx.measureText(l).width));
     const size = Math.min(((W * 0.9) / widest) * 100, L.textH / rows.length);

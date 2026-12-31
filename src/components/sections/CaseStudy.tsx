@@ -1,6 +1,7 @@
 import { useCallback, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { ArrowsLeftRight } from '@phosphor-icons/react';
 import { testimonials } from '../../data';
+import Drafted from '../ui/Drafted';
 import { gsap, useGSAP } from '../../motion/gsap';
 
 export default function CaseStudy() {
@@ -41,7 +42,7 @@ export default function CaseStudy() {
   };
 
   return (
-    <section className="border-t border-ink/50 py-[calc(var(--u)*1.5)]">
+    <section className="grid-lines border-t border-rule py-[calc(var(--u)*1.5)]">
       <div className="wrap grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-7">
           <div
@@ -62,7 +63,7 @@ export default function CaseStudy() {
         </div>
         <div className="flex flex-col justify-between gap-10 lg:col-span-5">
           <div>
-            <h2 className="text-title">A new face for Zoviq</h2>
+            <Drafted text="A new face for Zoviq" className="max-w-[12ch] text-title" />
             <blockquote className="mt-8 text-head text-text">
               <p>“{t.content}”</p>
             </blockquote>
@@ -72,7 +73,7 @@ export default function CaseStudy() {
             {t.growthStats.map((s) => (
               <div key={s.label} className="flex flex-col pt-5">
                 <dt className="order-last text-soft">{s.label}</dt>
-                <dd className="narrow tabular text-title text-ink">{s.value}</dd>
+                <dd className="display tabular text-title text-ink">{s.value}</dd>
               </div>
             ))}
           </dl>

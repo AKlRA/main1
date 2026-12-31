@@ -10,7 +10,7 @@ const WIDE: Cell[] = [
   [1, 1, 9], [2, 2, 'line'], [3, 1, 'ink'], [0, 3, 13], [5, 0, 'line'], [6, 1, 3],
   [9, 2, 'line'], [18, 1, 0], [18, 2, 'line'], [19, 3, 'ink'], [12, 7, 'line'], [13, 8, 17], [15, 8, 'hatch', 2, 1], [18, 8, 4], [19, 7, 6], [11, 9, 'ink'], [17, 9, 'line'], [18, 9, 'ink', 2, 1], [10, 8, 11],
 ];
-const SMALL: Cell[] = [[0, 0, 9], [1, 0, 'ink'], [6, 0, 5], [0, -2, 'line'], [7, -1, 'ink'], [6, -2, 6]];
+const SMALL: Cell[] = [[0, 0, 9], [1, 0, 'ink'], [0, -2, 'line'], [-1, -1, 'ink'], [-2, -2, 6]];
 const PAGES = [
   { label: 'Work', to: '/work' }, { label: 'Services', to: '/#services' }, { label: 'Process', to: '/#process' }, { label: 'Team', to: '/team' }, { label: 'Free quote', to: '/quote' },
 ];
@@ -19,13 +19,13 @@ export default function Footer() {
   const { scrollTo } = useScrollApi();
   return (
     <footer id="contact" className="relative overflow-clip">
-      <section className="relative lg:h-[calc(var(--u)*10)]">
+      <section className="grid-lines relative lg:h-[calc(var(--u)*10)]">
         <Tiles cells={WIDE} small={SMALL} />
         <div className="relative z-10 pt-[calc(var(--nav)+var(--u)/2)] lg:static lg:pt-0">
           {/* The headline sits on a stepped block of tiles, which the iron hand reaches for. */}
           <div data-surface="ink" className="bg-ink text-white max-lg:mx-(--gutter) lg:absolute lg:left-[calc(var(--u)*10)] lg:top-[calc(var(--u)*2)] lg:h-[calc(var(--u)*4)] lg:w-[calc(var(--u)*8)]">
             <div className="flex h-full flex-col justify-center gap-[clamp(0.75rem,1.4vw,1.75rem)] p-6 text-right lg:px-(--u) lg:py-4">
-              <h2 className="text-display">Put your idea <br className="max-lg:hidden" /><span className="font-semibold">in good hands</span></h2>
+              <h2 className="text-display">Put your idea <br className="max-lg:hidden" />in good hands</h2>
               <p className="ml-auto max-w-[36ch] text-lead">Tell us what you want to build. An engineer reads every request and replies within one working day.</p>
             </div>
           </div>

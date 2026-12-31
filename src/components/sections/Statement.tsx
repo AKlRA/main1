@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PaperGlobe } from '../../scenes/PaperGlobe';
 import { ramp } from '../../scenes/loop';
-import Rosette from '../ui/Rosette';
 import { useScrollProgress } from '../../motion/useScrollProgress';
 import { useReducedMotion } from '../../hooks/useMediaQuery';
 import { webglAvailable } from '../../lib/webgl';
@@ -12,7 +11,6 @@ const BODY = 'A template makes you look like everyone else who bought it. We wor
 export default function Statement() {
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const ring = useRef<HTMLDivElement>(null);
   const marker = useRef<HTMLDivElement>(null);
   const after = useRef<HTMLParagraphElement>(null);
   const handle = useRef<PaperGlobe | null>(null);
@@ -43,10 +41,7 @@ export default function Statement() {
               return { x: w / 2, top: cy + r * 0.93, r, textY: cy - hgt * 0.05, textH: hgt * (small ? 0.5 : 0.62) };
             },
             onFrame(p) {
-              // The pattern behind belongs to the globe: it opens out as the pieces leave.
-              const go = ramp(0.38, 0.6, p), t = ramp(0.8, 0.9, p);
-              ring.current!.style.scale = String(1 + go * 0.35);
-              ring.current!.style.opacity = String(1 - go);
+              const t = ramp(0.8, 0.9, p);
               after.current!.style.opacity = String(t);
               after.current!.style.transform = `translateY(${(1 - t) * 14}px)`;
               return { dy: 0 };
@@ -72,10 +67,9 @@ export default function Statement() {
     );
   }
   return (
-    <section ref={root} id="about" className="relative h-[340vh] border-t border-ink">
-      <div className="sticky top-0 h-[100svh] overflow-hidden">
+    <section ref={root} id="about" className="relative h-[340vh]">
+      <div className="grid-lines sticky top-0 h-[100svh] overflow-hidden">
         <h2 className="sr-only">Ordinary does not compute.</h2>
-        <div ref={ring} className="absolute left-1/2 top-[calc(50%+2rem)] w-[max(150vw,110svh)] -translate-x-1/2 -translate-y-1/2 beside:w-[max(78vw,130svh)]"><Rosette alpha={0.26} /></div>
         <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
         <div ref={marker} aria-hidden className="pointer-events-none absolute left-0 top-0 z-20 opacity-0">
           <span className="absolute -left-1.5 -top-1.5 size-3 bg-spark ring-4 ring-white" />

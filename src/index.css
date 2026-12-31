@@ -11,9 +11,9 @@
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
-  --color-paper: #f1f5ef;
-  --color-ink: #0b5d3b;
-  --color-night: #0a1410;
+  --color-paper: #f4f5f1;
+  --color-ink: #007042;
+  --color-night: #0c0d0c;
   --color-deep: #063c26;
   --color-text: #0b1511;
   --color-soft: #47564d;
@@ -24,13 +24,13 @@
 
   --font-sans: 'Special Gothic Variable', system-ui, sans-serif;
 
-  --text-display: clamp(min(2.95rem, 12.3vw), 5.2vw, 6rem);
-  --text-display--line-height: 0.98;
-  --text-title: clamp(2.35rem, 3.9vw, 4.6rem);
-  --text-title--line-height: 1.02;
-  --text-head: clamp(1.45rem, 2.1vw, 2rem);
-  --text-head--line-height: 1.15;
-  --text-lead: clamp(1.1rem, 1.35vw, 1.3rem);
+  --text-display: clamp(2.05rem, 8.7vw, 3.4rem);
+  --text-display--line-height: 1.08;
+  --text-title: clamp(1.9rem, 7.6vw, 3rem);
+  --text-title--line-height: 1.1;
+  --text-head: clamp(1.35rem, 1.7vw, 1.7rem);
+  --text-head--line-height: 1.2;
+  --text-lead: clamp(1.05rem, 1.25vw, 1.2rem);
   --text-lead--line-height: 1.5;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -43,13 +43,17 @@
   --z-modal: 70;
   --z-curtain: 80;
   --z-skip: 100;
-  /* The page is laid on a grid: 20 across, or 8 on a phone. Everything on it is square. */
+  /* The page is laid on a grid you can see: 20 squares across, 12 on a tablet, 6 on a phone. src/lib/grid.ts has the same numbers. */
   --u: 5vw;
   --gutter: var(--u);
-  --nav: 4.25rem;
+  --nav: max(var(--u), 3.75rem);
+  --line: rgb(12 13 12 / 0.075);
   --focus: var(--color-ink);
 }
-@media (max-width: 1023px) { :root { --u: 12.5vw; --gutter: calc(var(--u) / 2); --nav: 3.75rem; } }
+@media (max-width: 1023px) { :root { --u: calc(100vw / 12); --gutter: calc(var(--u) / 2); } }
+@media (max-width: 639px) { :root { --u: calc(100vw / 6); } }
+@media (min-width: 1024px) { :root { --text-display: clamp(2.8rem, 4.1vw, 5.4rem); --text-title: clamp(2.3rem, 3.1vw, 4rem); } }
+[data-surface='night'] { --focus: #ffffff; --line: rgb(255 255 255 / 0.075); }
 [data-surface='ink'] { --focus: #ffffff; }
 
 @layer base {
@@ -67,8 +71,10 @@
     line-height: 1.55;
     overflow-x: clip;
   }
-  /* One family in two widths: narrow for headings, like the engravers' gothics on old banknotes, and normal for reading. */
-  h1, h2, h3, .narrow { font-weight: 500; font-stretch: 84%; letter-spacing: -0.012em; text-wrap: balance; }
+  /* Set light, tight and small, in lower case: the drawings do the shouting. .keep holds on to capitals, for names. */
+  h1, h2, h3, .display { font-weight: 400; letter-spacing: -0.03em; text-wrap: balance; }
+  h1, h2, h3, .low { text-transform: lowercase; }
+  .keep { text-transform: none; }
   p { text-wrap: pretty; }
   ::selection { background: var(--color-ink); color: #fff; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
@@ -100,35 +106,44 @@
 }
 
 @layer components {
-  /* Room for descenders inside the line masks. */
-  .hero-title > div { padding-bottom: 0.14em; margin-bottom: -0.14em; }
+  /* The grid itself. Every section draws its own, so that loose tiles always land on it. */
+  .grid-lines { background-image: linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line) 1px, transparent 1px); background-size: var(--u) var(--u); }
 
+  /* A button is a tile with its label in a corner: top left when solid, bottom right when open. */
   .btn {
     --from: var(--color-ink);
     --to: var(--color-night);
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    align-items: flex-start;
+    justify-content: flex-start;
     gap: 0.6rem;
-    min-height: 3.5rem;
-    padding: 0.5rem 1.6rem;
-    font-weight: 500;
+    min-height: max(4rem, min(var(--u), 5.5rem));
+    min-width: calc(var(--u) * 2);
+    padding: 0.65rem 0.85rem;
     line-height: 1.2;
     white-space: nowrap;
+    text-transform: lowercase;
     color: #fff;
     background: linear-gradient(0deg, var(--to) 50%, var(--from) 50%) 0 0 / 100% 201% no-repeat;
     transition: background-position 420ms var(--ease-out), color 220ms var(--ease-out);
     &:disabled { opacity: 0.6; cursor: progress; }
   }
-  .btn-line { --from: transparent; --to: var(--color-ink); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
-  .btn-paper { --from: #fff; --to: var(--color-night); color: var(--color-ink); }
+  .btn-line, .btn-paper { align-items: flex-end; justify-content: flex-end; }
+  .btn-line { --from: var(--color-paper); --to: var(--color-ink); color: var(--color-ink); box-shadow: inset 0 0 0 1px var(--color-ink); }
+  .btn-paper { --from: var(--color-paper); --to: var(--color-ink); color: var(--color-ink); }
   .btn-night { --from: var(--color-night); --to: var(--color-ink); }
+  .btn-mid { align-items: center; justify-content: center; min-height: 3.5rem; min-width: 0; padding-inline: 1.5rem; }
   @media (hover: hover) and (pointer: fine) {
     .btn:hover { background-position: 0 100%; }
     .btn-line:hover, .btn-paper:hover { color: #fff; }
   }
 
-  .tile { position: absolute; width: var(--u); height: var(--u); backface-visibility: hidden; }
+  /* Two copies of a label, one above the other, that roll over. */
+  .roll { display: block; height: 1.25em; line-height: 1.25; overflow: hidden; }
+  .roll > span { display: block; transition: transform 420ms var(--ease-in-out); }
+  .rolled > .roll > span, .roll.rolled > span { transform: translateY(-100%); }
+
+  .tile { position: absolute; width: var(--u); height: var(--u); }
   .tile-ink { background: var(--color-ink); }
   .tile-night { background: var(--color-night); }
   .tile-line { background: var(--color-paper); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 55%, transparent); }
@@ -154,10 +169,20 @@
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
 }
 
-/* Two printed layers turning against each other: the pattern shimmers where their lines cross. */
-.turn { animation: turn 240s linear infinite; will-change: transform; }
-.turn-back { animation-direction: reverse; animation-duration: 180s; }
-@keyframes turn { to { rotate: 360deg; } }
+/* Headings that draw themselves: see src/components/ui/Drafted.tsx. */
+.drafted-line { position: relative; display: block; width: max-content; }
+.drafted-cell { height: 1lh; background: var(--color-paper); padding-left: calc(var(--u) / 2); outline: 1px solid var(--color-rule); outline-offset: -1px; }
+.drafted-pen { position: absolute; left: 0; top: -0.1em; height: 0.72em; width: 1px; background: var(--mark); opacity: 0; pointer-events: none; }
+.drafted-pen::after { content: ''; position: absolute; left: -4px; bottom: -4px; width: 9px; height: 9px; border: 1px solid var(--mark); border-radius: 50%; }
+.drafted-pen::before { content: ''; position: absolute; left: -7px; bottom: 0; width: 15px; height: 1px; background: var(--mark); }
+.note { font-size: 0.6875rem; line-height: 1; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; text-transform: none; }
+
+/* Engraving showing through the numbers. */
+.printed { color: transparent; background-color: #fff; background-image: linear-gradient(rgb(255 255 255 / 0.38), rgb(255 255 255 / 0.38)), url('/art/tiles.webp'); background-size: auto, 34rem auto; -webkit-background-clip: text; background-clip: text; }
+.belt { display: flex; width: max-content; animation: belt 70s linear infinite; }
+.belt-back { animation-direction: reverse; }
+.belt:hover { animation-play-state: paused; }
+@keyframes belt { to { transform: translateX(-50%); } }
 
 /* Process: the box around the picked stage, the lines that branch from it, and the words that follow. */
 .pick i { position: absolute; width: 7px; height: 7px; background: var(--color-spark); }
@@ -186,3 +211,23 @@
   .branches path { stroke-dashoffset: 0; }
   .branch-names li { opacity: 1; translate: 0 -50%; }
 }
+
+/* The hero is a whole number of squares tall. One row hangs below the fold. */
+.hero { --tall: 100svh; height: calc(max(var(--tall), var(--u) * 9) + var(--u)); }
+@supports (height: round(down, 1px, 1px)) { .hero { --tall: round(down, 100svh, var(--u)); } }
+.hero-type { font-size: calc(var(--u) * 0.55); line-height: calc(var(--u) * 0.6); max-width: calc(var(--u) * 4.5); text-wrap: wrap !important; }
+@media (min-width: 640px) { .hero-type { font-size: calc(var(--u) * 0.72); line-height: calc(var(--u) * 0.8); max-width: calc(var(--u) * 8); } }
+@media (min-width: 1024px) { .hero-type { font-size: calc(var(--u) * 0.86); line-height: var(--u); max-width: calc(var(--u) * 10); } }
+@media (max-height: 500px) and (min-aspect-ratio: 9/10) { .hero { height: max(100svh, var(--u) * 5); } }
+
+/* Menu rows: a sliver of green under the pointer, the whole row once picked. */
+.menu-fill { transform: scaleX(0); transform-origin: left; transition: transform 460ms var(--ease-in-out); }
+.menu-label { transition: transform 460ms var(--ease-in-out); }
+@media (hover: hover) and (pointer: fine) { .menu-row:hover .menu-fill { transform: scaleX(0.035); } .menu-row:hover .menu-label { transform: translateX(0.4rem); } }
+.menu-row[data-picked='true'] .menu-fill { transform: none; }
+.menu-row[data-picked='true'] .menu-label { transform: translateX(0.4rem); }
+
+/* Pictures in the project list open like the squares of the curtain. */
+.shutter { clip-path: inset(0 0 100% 0); transition: clip-path 800ms var(--ease-in-out); }
+.shutter[data-shown='true'] { clip-path: inset(0); }
+@media (prefers-reduced-motion: reduce) { .shutter { clip-path: none; } }

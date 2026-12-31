@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { arrived } from '../../motion/arrival';
 import { useReducedMotion } from '../../hooks/useMediaQuery';
 
 export type Face = 'ink' | 'night' | 'line' | 'hatch' | number;
@@ -11,17 +12,17 @@ const put = (el: HTMLElement, face: Face) => {
   el.style.backgroundPosition = typeof face === 'number' ? `${((face % 6) / 5) * 100}% ${(Math.floor(face / 6) / 2) * 100}%` : '';
 };
 
-/** Loose tiles that lay themselves down, then keep turning over: now and then on their own, and under the pointer. */
-export default function Tiles({ cells, small, className = '' }: { cells: Cell[]; small?: Cell[]; className?: string }) {
+/** Loose tiles that open like shutters, then keep changing: now and then on their own, and under the pointer. */
+export default function Tiles({ cells, small, className = '', wait = 80 }: { cells: Cell[]; small?: Cell[]; className?: string; /** ms before the first one opens. */ wait?: number }) {
   return (
     <>
-      <Field cells={cells} className={`${small ? 'max-lg:hidden' : ''} ${className}`} />
-      {small && <Field cells={small} className={`lg:hidden ${className}`} />}
+      <Field cells={cells} wait={wait} className={`${small ? 'max-lg:hidden' : ''} ${className}`} />
+      {small && <Field cells={small} wait={wait} className={`lg:hidden ${className}`} />}
     </>
   );
 }
 
-function Field({ cells, className }: { cells: Cell[]; className: string }) {
+function Field({ cells, className, wait }: { cells: Cell[]; className: string; wait: number }) {
   const root = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
 
@@ -38,27 +39,28 @@ function Field({ cells, className }: { cells: Cell[]; className: string }) {
       busy.add(i);
       const now = faces[i];
       const next: Face = typeof now === 'number' ? (Math.random() < 0.7 ? (now + 1 + Math.floor(Math.random() * (ART - 1))) % ART : 'line') : typeof home === 'number' ? home : now === home ? Math.floor(Math.random() * ART) : home;
-      // Folds from corner to corner.
-      const lean = '1, -1';
-      tiles[i].animate([{ transform: `perspective(700px) rotate3d(${lean}, 0, 0deg)` }, { transform: `perspective(700px) rotate3d(${lean}, 0, 90deg)` }], { duration: 260, easing: 'cubic-bezier(.5,0,.9,.6)' }).finished.then(() => {
+      const way = Math.random() < 0.5 ? ['inset(0 0 100% 0)', 'inset(100% 0 0 0)'] : ['inset(0 100% 0 0)', 'inset(0 0 0 100%)'];
+      tiles[i].animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: way[0] }], { duration: 240, easing: 'cubic-bezier(.5,0,.9,.6)' }).finished.then(() => {
         faces[i] = next;
         put(tiles[i], next);
-        return tiles[i].animate([{ transform: `perspective(700px) rotate3d(${lean}, 0, -90deg)` }, { transform: `perspective(700px) rotate3d(${lean}, 0, 0deg)` }], { duration: 620, easing: 'cubic-bezier(.16,1,.3,1)' }).finished;
+        return tiles[i].animate([{ clipPath: way[1] }, { clipPath: 'inset(0 0 0 0)' }], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' }).finished;
       }).then(() => busy.delete(i), () => {});
     };
     let timer = 0;
-    let laid = false;
+    let laid = false, live = true;
     const loop = () => { turn(Math.floor(Math.random() * cells.length)); timer = window.setTimeout(loop, 700 + Math.random() * 1100); };
-    // Not quite 0: some browsers keep a stale picture of a tile that starts with no size at all.
-    tiles.forEach((t) => { t.style.scale = '0.01'; });
+    tiles.forEach((t) => { t.style.visibility = 'hidden'; });
     const io = new IntersectionObserver(([e]) => {
       window.clearTimeout(timer);
       if (!e.isIntersecting) return;
+      void arrived().then(() => {
+      if (!live) return;
       if (!laid) {
         laid = true;
-        tiles.forEach((t, i) => { t.style.scale = ''; t.animate([{ scale: 0.01, rotate: '-90deg' }, { scale: 1, rotate: '0deg' }], { duration: 900, delay: 80 + ((i * 7) % tiles.length) * 38, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }); });
+        tiles.forEach((t, i) => { t.style.visibility = ''; t.animate([{ clipPath: i % 3 ? 'inset(0 100% 0 0)' : 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 480, delay: wait + ((i * 7) % tiles.length) * 45, easing: 'cubic-bezier(.77,0,.175,1)', fill: 'backwards' }); });
       }
-      timer = window.setTimeout(loop, 1600);
+      timer = window.setTimeout(loop, 1600 + wait);
+    });
     }, { rootMargin: '-8% 0px' });
     io.observe(el);
     const over = (e: PointerEvent) => {
@@ -67,8 +69,8 @@ function Field({ cells, className }: { cells: Cell[]; className: string }) {
       tiles.forEach((t, i) => { const r = t.getBoundingClientRect(); if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) { if (!t.dataset.on) { t.dataset.on = '1'; turn(i); } } else delete t.dataset.on; });
     };
     window.addEventListener('pointermove', over, { passive: true });
-    return () => { io.disconnect(); window.clearTimeout(timer); window.removeEventListener('pointermove', over); };
-  }, [cells, reduced]);
+    return () => { live = false; io.disconnect(); window.clearTimeout(timer); window.removeEventListener('pointermove', over); };
+  }, [cells, reduced, wait]);
 
   return (
     <div ref={root} aria-hidden className={`pointer-events-none absolute inset-0 ${className}`}>

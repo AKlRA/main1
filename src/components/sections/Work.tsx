@@ -7,6 +7,7 @@ import { useScrollProgress } from '../../motion/useScrollProgress';
 import { useReducedMotion } from '../../hooks/useMediaQuery';
 import type { Lure } from '../../art/Bender';
 import TransitionLink from '../chrome/TransitionLink';
+import Drafted from '../ui/Drafted';
 import ProjectGrid from './ProjectGrid';
 
 /** One or two of the strongest from each kind of work. */
@@ -41,7 +42,7 @@ export default function Work() {
     const el = stage.current!, cv = figure.current!, items = Array.from(track.current!.children) as HTMLElement[], marks = Array.from(dots.current!.children) as HTMLElement[];
     const lure: Lure = { x: 1100, y: 130, on: 0 };
     let live = true, stopArm: (() => void) | undefined;
-    let sel = 0, shown = -1, narrow = false, gap = 1, card = { w: 1, h: 1, x: 0, y: 0 }, fig = { x: 0, y: 0, k: 1 };
+    let sel = 0, shown = -1, display = false, gap = 1, card = { w: 1, h: 1, x: 0, y: 0 }, fig = { x: 0, y: 0, k: 1 };
     const stop = frameLoop(el, (dt) => {
       // Each stop holds for a while, then hands over to the next.
       const raw = progress.current * (STOPS - 1), at = Math.min(STOPS - 2, Math.floor(raw));
@@ -57,20 +58,20 @@ export default function Work() {
       if (near !== shown) { shown = near; marks.forEach((m, i) => { m.dataset.on = String(i === near - 1); }); items.forEach((li, i) => { li.style.zIndex = i === near ? '1' : '0'; }); }
       // Her hand carries the card up, lets go halfway, and comes down for the next one.
       const q = near - sel, off = q * gap;
-      const x = narrow ? card.x + card.w * 0.12 : card.x - card.w / 2 + card.w * 0.03 + q * q * card.w * 0.12;
+      const x = display ? card.x + card.w * 0.12 : card.x - card.w / 2 + card.w * 0.03 + q * q * card.w * 0.12;
       // Under the words at either end, not over them.
       const low = Math.max(1 - ramp(0, 0.5, sel), 1.25 * ramp(STOPS - 1.5, STOPS - 1, sel));
-      const y = narrow ? card.y + card.h / 2 - 8 + off * 0.7 : card.y + card.h * (0.2 + low * 0.36) + off;
+      const y = display ? card.y + card.h / 2 - 8 + off * 0.7 : card.y + card.h * (0.2 + low * 0.36) + off;
       lure.x = VIEW.x + (x - fig.x) / fig.k; lure.y = VIEW.y + (y - fig.y) / fig.k; lure.on = 1;
     }, (w, h) => {
-      narrow = w / h < 0.9;
-      card = narrow ? { w: Math.min(w * 0.88, h * 0.52), h: 0, x: w / 2, y: h * 0.39 } : { w: Math.min(w * 0.42, h * 0.92), h: 0, x: w * 0.71, y: h * 0.45 };
+      display = w / h < 0.9;
+      card = display ? { w: Math.min(w * 0.88, h * 0.52), h: 0, x: w / 2, y: h * 0.39 } : { w: Math.min(w * 0.42, h * 0.92), h: 0, x: w * 0.71, y: h * 0.45 };
       card.h = card.w * 0.625;
-      gap = narrow ? h * 0.62 : h * 0.84;
-      const fw = narrow ? Math.min(w * 1.12, h * 0.62, (h - card.y - card.h / 2 - 8) / 0.8) : h * 1.04;
+      gap = display ? h * 0.62 : h * 0.84;
+      const fw = display ? Math.min(w * 1.12, h * 0.62, (h - card.y - card.h / 2 - 8) / 0.8) : h * 1.04;
       const k = fw / VIEW.w, fh = VIEW.h * k;
       // Stand her where a relaxed arm meets the card.
-      const left = narrow ? Math.min(0, w * 0.46 - (SHOULDER.x - VIEW.x) * k) : Math.min(w * 0.03, card.x - card.w / 2 - (SHOULDER.x - VIEW.x + REACH * 0.8) * k);
+      const left = display ? Math.min(0, w * 0.46 - (SHOULDER.x - VIEW.x) * k) : Math.min(w * 0.03, card.x - card.w / 2 - (SHOULDER.x - VIEW.x + REACH * 0.8) * k);
       fig = { x: left, y: h - fh + 2, k };
       for (const n of [cv, fallback.current!]) { n.style.width = `${fw}px`; n.style.height = `${fh}px`; n.style.transform = `translate3d(${left}px, ${h - fh + 2}px, 0)`; }
       items.forEach((li) => { li.style.width = `${card.w}px`; li.style.left = `${card.x - card.w / 2}px`; li.style.top = `${card.y - card.h / 2}px`; li.style.setProperty('--h', `${card.h}px`); });
@@ -99,31 +100,29 @@ export default function Work() {
   }
 
   return (
-    <section ref={root} id="work" data-surface="ink" className="relative bg-ink text-white" style={{ height: `${STOPS * 72}vh` }}>
-      <div ref={stage} className="sticky top-0 h-[100svh] overflow-clip">
+    <section ref={root} id="work" data-surface="night" className="relative bg-night text-white" style={{ height: `${STOPS * 72}vh` }}>
+      <div ref={stage} className="grid-lines sticky top-0 h-[100svh] overflow-clip">
         <ol ref={track} className="absolute inset-0">
-          <li className="absolute flex h-(--h) items-center"><h2 className="text-[clamp(2.9rem,6vw,7.4rem)] leading-[0.98]">Work worth pointing at</h2></li>
+          <li className="absolute flex h-(--h) items-center"><Drafted text="Work worth pointing at" className="max-w-[10ch] text-[clamp(2.7rem,5.6vw,6.6rem)] leading-[1.02]" /></li>
           {picks.map((p, i) => (
             <li key={p.id} className="invisible absolute will-change-transform">
               <a href={p.link} target="_blank" rel="noopener noreferrer" onFocus={() => bring(i + 1)} className="group relative block">
-                <span className="relative block h-(--h) ">
-                  <span className="absolute inset-0 translate-x-3.5 translate-y-4.5 bg-night/35" />
-                  <span className="block size-full overflow-hidden border-2 border-white bg-white ">
-                    <img src={p.cover} alt="" loading="lazy" className="size-full object-cover object-top transition-transform duration-1000 ease-(--ease-out) group-hover:scale-[1.04]" />
-                  </span>
+                <span className="block h-(--h) overflow-hidden bg-white outline-1 outline-white/25">
+                  <img src={p.cover} alt="" loading="lazy" className="size-full object-cover object-top transition-transform duration-1000 ease-(--ease-out) group-hover:scale-[1.04]" />
                 </span>
-                <span className="mt-6 flex items-start justify-between gap-6 above:absolute above:inset-x-0 above:bottom-full above:mb-5 above:mt-0 beside:pl-[22%]">
-                  <span>
-                    <span className="narrow block text-[clamp(1.9rem,3.2vw,3.8rem)] leading-none">{p.title}</span>
-                    <span className="mt-2 block">{p.category}, {displayUrl(p.link)}</span>
+                {/* Name and door sit on the edge of the picture: above it on a phone, where her hand is below. */}
+                <span className="flex items-stretch justify-between gap-5 above:absolute above:inset-x-0 above:bottom-full beside:pl-[22%]">
+                  <span className="beside:pt-5 above:pb-4">
+                    <span className="display keep block text-title">{p.title}</span>
+                    <span className="mt-1.5 block text-[0.95rem] text-white/75">{p.category}, {displayUrl(p.link)}</span>
                   </span>
-                  <ArrowUpRight size={34} className="mt-1 shrink-0 transition-transform duration-500 ease-(--ease-out) group-hover:-translate-y-1 group-hover:translate-x-1" />
+                  <span className="flex h-(--u) min-h-16 w-[calc(var(--u)*1.5)] shrink-0 items-start justify-between bg-ink px-3 py-2.5 leading-tight transition-colors duration-300 group-hover:bg-paper group-hover:text-ink above:self-end">visit<ArrowUpRight size={18} /></span>
                 </span>
               </a>
             </li>
           ))}
           <li className="invisible absolute flex h-(--h) flex-col items-start justify-center gap-8">
-            <p className="narrow text-display">{projects.length - picks.length} more where those came from</p>
+            <p className="display low text-display">{projects.length - picks.length} more where those came from</p>
             <TransitionLink to="/work" onFocus={() => bring(STOPS - 1)} className="btn btn-paper">See all {projects.length} projects</TransitionLink>
           </li>
         </ol>
@@ -131,7 +130,7 @@ export default function Work() {
         <img ref={fallback} src="/art/muse-still.webp" alt="" loading="lazy" className="pointer-events-none absolute left-0 top-0 z-10 max-w-none opacity-0" />
         <div ref={dots} role="group" aria-label="Projects" className="absolute right-[calc(var(--gutter)*0.25)] top-1/2 flex -translate-y-1/2 flex-col max-lg:hidden">
           {picks.map((p, i) => (
-            <button key={p.id} type="button" aria-label={p.title} title={p.title} onClick={() => bring(i + 1)} className="group grid size-9 place-items-center"><span className="size-2.5 border border-white transition-[scale,background-color] duration-500 ease-(--ease-out) group-hover:bg-white group-data-[on=true]:scale-150 group-data-[on=true]:border-spark group-data-[on=true]:bg-spark" /></button>
+            <button key={p.id} type="button" aria-label={p.title} title={p.title} onClick={() => bring(i + 1)} className="group grid size-9 place-items-center"><span className="size-2.5 border border-white transition-[scale,background-color] duration-500 ease-(--ease-out) group-hover:bg-white group-data-[on=true]:scale-150 group-data-[on=true]:border-ink group-data-[on=true]:bg-ink" /></button>
           ))}
         </div>
       </div>

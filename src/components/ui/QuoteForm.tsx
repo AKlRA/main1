@@ -95,7 +95,7 @@ export default function QuoteForm({ source, onClose }: { source: string; onClose
     <div className="mt-7 flex flex-wrap gap-3">
       {status === 'whatsapp' && (
         <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn">
-          <WhatsappLogo size={18} weight="fill" /> Open WhatsApp again
+          <WhatsappLogo size={18} weight="fill" /> Open <span className="keep -mx-1.5">WhatsApp</span> again
         </a>
       )}
       <a href={mailHref} className="btn btn-line">
@@ -170,7 +170,7 @@ export default function QuoteForm({ source, onClose }: { source: string; onClose
         {QUOTE_ENDPOINT ? (
           <>{status === 'sending' ? 'Sending' : 'Send request'} <ArrowUpRight size={16} weight="bold" /></>
         ) : (
-          <><WhatsappLogo size={18} weight="fill" /> Send on WhatsApp</>
+          <><WhatsappLogo size={18} weight="fill" /> Send on <span className="keep -ml-1.5">WhatsApp</span></>
         )}
       </button>
       <a href={mailHref} className="link inline-flex items-center justify-center gap-2 px-2 py-3 text-ink">
