@@ -11,7 +11,7 @@ import { useDocumentMetadata } from '../hooks/useDocumentMetadata';
 export default function Home() {
   useDocumentMetadata({
     title: 'Axoraa | Websites, software and AI, engineered in Bengaluru',
-    description: 'Axoraa is a team of engineers in Bengaluru designing and building websites, mobile apps, internal software and AI tools.',
+    description: 'Axoraa is four engineers in Bengaluru. We design and build websites, mobile apps, internal software and AI tools.',
     canonical: 'https://axoraa.tech/',
   });
   return (

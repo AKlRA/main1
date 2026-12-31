@@ -59,11 +59,11 @@ export default function CaseStudy() {
               <span className="absolute left-1/2 top-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center bg-ink text-white"><ArrowsLeftRight size={22} /></span>
             </div>
           </div>
-          <p className="mt-4 flex justify-between gap-6 text-soft"><span>Before (recreated for illustration)</span><span className="text-right">After</span></p>
+          <p className="mt-4 flex justify-between gap-6 text-soft"><span>Before (our recreation)</span><span className="text-right">After</span></p>
         </div>
         <div className="flex flex-col justify-between gap-10 lg:col-span-5">
           <div>
-            <Drafted text="A new face for Zoviq" className="max-w-[12ch] text-title" />
+            <Drafted text="Zoviq’s new website" className="max-w-[12ch] text-title" />
             <blockquote className="mt-8 text-head text-text">
               <p>“{t.content}”</p>
             </blockquote>

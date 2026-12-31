@@ -14,7 +14,7 @@ const ALL = 'All work';
 export default function WorkPage() {
   useDocumentMetadata({
     title: 'Work | Axoraa',
-    description: 'Websites, medical systems, internal software and portals designed and built by Axoraa in Bengaluru.',
+    description: 'Websites, medical systems, internal software and portals we have designed and built, with links to each one.',
     canonical: 'https://axoraa.tech/work',
   });
   const [kind, setKind] = useState(ALL);
@@ -25,7 +25,7 @@ export default function WorkPage() {
       <Tiles cells={WIDE} small={SMALL} wait={500} />
       <div className="relative h-[calc(var(--u)*7)] max-lg:h-[calc(var(--u)*8)] max-sm:h-[calc(var(--u)*9)]">
         <Crawl creature="beetle" scale={scale} home={[0.72, 0.6]} walk={[[0.74, 0.55], [0.55, 0.7], [0.85, 0.7]]} />
-        <Drafted as="h1" text={`${projects.length} projects you can open and use`} className="absolute! left-[calc(var(--u)/2)] top-[calc(var(--nav)+var(--u))] w-[11ch] text-display lg:left-(--u)" />
+        <Drafted as="h1" text={`${projects.length} projects you can visit`} className="absolute! left-[calc(var(--u)/2)] top-[calc(var(--nav)+var(--u))] w-[11ch] text-display lg:left-(--u)" />
       </div>
       <div role="group" aria-label="Filter by type" className="relative flex overflow-x-auto border-y border-white/20 [scrollbar-width:none]">
         {kinds.map((k) => (

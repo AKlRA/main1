@@ -3,11 +3,11 @@ import { ArrowUpRight, Check, EnvelopeSimple, WhatsappLogo } from '@phosphor-ico
 import { CONTACT, QUOTE_ENDPOINT } from '../../data/contact';
 
 const services = [
-  'Website / Web App',
-  'Mobile Application',
-  'AI & Automations',
-  'Custom Software / CRM',
-  'Other / Consultation',
+  'Website or web app',
+  'Mobile app',
+  'AI or automation',
+  'Internal software or CRM',
+  'Something else',
 ];
 
 type Fields = { name: string; email: string; phone: string; message: string };
@@ -89,8 +89,8 @@ export default function QuoteForm({ source, onClose }: { source: string; onClose
     </h3>
     <p className="mt-3 max-w-md text-soft">
       {status === 'sent'
-        ? `Thanks, ${fields.name.split(' ')[0]}. We will reply to ${fields.email} within one working day.`
-        : 'We opened WhatsApp with your details filled in. Press send there and we will pick it up.'}
+        ? `Thanks, ${fields.name.split(' ')[0]}. We’ll reply to ${fields.email} within one working day.`
+        : 'We opened WhatsApp with your details filled in. Press send there and we’ll get it.'}
     </p>
     <div className="mt-7 flex flex-wrap gap-3">
       {status === 'whatsapp' && (
@@ -152,7 +152,7 @@ export default function QuoteForm({ source, onClose }: { source: string; onClose
       <label htmlFor={`${id}-message`} className="font-medium">
         Project details <span className="font-normal text-soft">(optional)</span>
       </label>
-      <textarea id={`${id}-message`} rows={3} value={fields.message} onChange={set('message')} placeholder="Goals, timeline, links to anything you like" className="field resize-none" />
+      <textarea id={`${id}-message`} rows={3} value={fields.message} onChange={set('message')} placeholder="What it’s for, when you need it, links to things you like" className="field resize-none" />
     </div>
 
     {status === 'error' && (

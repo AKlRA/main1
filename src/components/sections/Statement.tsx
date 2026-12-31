@@ -6,7 +6,7 @@ import { useReducedMotion } from '../../hooks/useMediaQuery';
 import { webglAvailable } from '../../lib/webgl';
 
 const LINES = { wide: ['Ordinary does', 'not compute.'], narrow: ['Ordinary', 'does not', 'compute.'] };
-const BODY = 'A template makes you look like everyone else who bought it. We work out what your business needs, then engineer exactly that.';
+const BODY = 'A template looks the same for everyone who buys it. We’d rather learn how your business works and build something that fits.';
 
 export default function Statement() {
   const root = useRef<HTMLElement>(null);

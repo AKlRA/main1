@@ -5,10 +5,10 @@ import Tiles, { type Cell } from '../ui/Tiles';
 
 const WIDE: Cell[] = [[0, -2, 13], [0, -1, 'ink'], [1, -1, 3], [2, -1, 'line'], [8, -1, 6], [19, 2, 5], [19, 3, 'ink'], [19, -2, 9], [19, -1, 'line']];
 const DEPENDS = [
-  { name: 'What it has to do', text: 'A page that explains your offer is a smaller job than a system your team works in all day.' },
-  { name: 'What it connects to', text: 'Payments, stock, a CRM or an older database each add work, and some add more than others.' },
-  { name: 'What exists already', text: 'Finished copy, photos and a brand save time. We can also start from nothing.' },
-  { name: 'When you need it', text: 'A fixed date can change what we build first and what waits for a second release.' },
+  { name: 'What it has to do', text: 'A site that explains what you do is a smaller job than software your team uses all day.' },
+  { name: 'What it connects to', text: 'Payments, stock, a CRM or an old database all take time to hook up, some more than others.' },
+  { name: 'What you already have', text: 'It’s quicker if your text, photos and logo are ready. If they aren’t, we can start from nothing.' },
+  { name: 'When you need it', text: 'If there’s a fixed date, we’ll agree what has to be ready by then and what can come later.' },
 ];
 
 export default function Quote() {
@@ -19,7 +19,7 @@ export default function Quote() {
         <div className="relative grid gap-10 px-(--gutter) py-12 lg:grid-cols-[1fr_minmax(0,calc(var(--u)*9))] lg:gap-(--u) lg:py-[calc(var(--u)*0.9)] lg:pr-[calc(var(--u)*1.5)]">
           <div className="lg:pt-[calc(var(--u)*0.6)]">
             <Drafted as="h1" text="Let’s talk about your idea" className="max-w-[11ch] text-display" />
-            <p className="mt-6 max-w-[40ch] text-lead text-soft">We don’t publish a price list, because no two projects are the same size. Tell us what you want to build. The scope and the price come back in writing, free of charge, and you decide from there.</p>
+            <p className="mt-6 max-w-[40ch] text-lead text-soft">Tell us what you want to build. We’ll write back with what it involves and what it would cost. The quote is free, and you don’t have to go ahead with it.</p>
           </div>
           <div id="quote-form" className="scroll-mt-[calc(var(--nav)+1rem)] border border-ink bg-white p-6 md:p-9">
             <QuoteForm source="Quotation page" />

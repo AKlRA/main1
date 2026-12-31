@@ -1,5 +1,5 @@
 import { INK, NIGHT, SPARK, ink } from '../art/palette';
-import { G, dist, engineerShape, snap, turned, type P, type Shape } from './geometry';
+import { G, dist, engineerShape, snap, type P, type Shape } from './geometry';
 import { frameLoop, ramp } from './loop';
 
 /** Thickness of an open line. Closed shapes are filled. */
@@ -15,11 +15,10 @@ const DEMOS: { turns: number; strokes: P[][] }[] = [
   { turns: 4, strokes: [[[-7.8, 0.1], [-4.9, -3.1], [-1.1, -2.9], [-3.9, 0.2]], [[-2.1, 1.2], [-1.0, 0.1], [-0.1, 1.1], [-1.1, 2.1]]] },
 ];
 
-export interface Readout { input: string; output: string; angles: string; radius: string; ms: string }
-export interface Board { turns: (n: number) => void; undo: () => void; clear: () => void; svg: () => string | null; dispose: () => void }
+export interface Board { turns: (n: number) => void; undo: () => void; clear: () => void; dispose: () => void }
 
 /** A drafting board. Draw loosely; on release the line is trued up, repeated around the middle, and is inked in. */
-export function board(canvas: HTMLCanvasElement, opts: { reduced: boolean; onShape: (r: Readout) => void; onUser: () => void; onTurns: (n: number) => void; onCount: (n: number) => void }): Board {
+export function board(canvas: HTMLCanvasElement, opts: { reduced: boolean; onUser: () => void; onTurns: (n: number) => void; onCount: (n: number) => void }): Board {
   const ctx = canvas.getContext('2d')!;
   const probe = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   let W = 1, H = 1, d = 1, now = 0, turns = DEMOS[0].turns, shapes: Placed[] = [], pen: P[] | null = null, user = false, fade = 1, leaving = false;
@@ -40,19 +39,13 @@ export function board(canvas: HTMLCanvasElement, opts: { reduced: boolean; onSha
     for (let j = 0; j < turns; j++) if (!s.copies.some((i) => same[j - i])) s.copies.push(j);
   };
   const commit = (raw: P[]) => {
-    const t0 = performance.now(), s = engineerShape(raw, mid()), ms = performance.now() - t0;
+    const s = engineerShape(raw, mid());
     if (!s) return;
     probe.setAttribute('d', s.d);
     const length = probe.getTotalLength();
     const spots = Array.from({ length: 90 }, (_, i) => { const p = probe.getPointAtLength((i / 89) * length); return [p.x, p.y] as P; });
     const placed: Placed = { ...s, length, born: opts.reduced ? now - 9 : now, copies: [], path: new Path2D(s.d), spots };
     sort(placed); shapes.push(placed); count();
-    const n = s.corners.length;
-    opts.onShape({
-      input: `${raw.length} points, freehand`,
-      output: s.kind === 'circle' ? 'Circle' : s.kind === 'ellipse' ? 'Ellipse' : s.closed ? (n ? `${n} ${n === 1 ? 'corner' : 'corners'}, closed` : 'Smooth curve, closed') : s.kind === 'straight' ? `${s.edges.length} ${s.edges.length === 1 ? 'line' : 'lines'}, open` : 'Smooth curve, open',
-      angles: s.angles.length ? s.angles.slice(0, 4).map((a) => `${a}°`).join('  ') : s.kind === 'circle' ? '360°' : 'Free curve', radius: s.radius ? `R ${s.radius}` : 'None', ms: `${Math.max(0.1, ms).toFixed(1)} ms`,
-    });
   };
 
   // The board draws by itself at first.
@@ -82,7 +75,6 @@ export function board(canvas: HTMLCanvasElement, opts: { reduced: boolean; onSha
 
   const outline = (s: Placed, k: number) => { ctx.setLineDash([s.length * k, s.length]); ctx.stroke(s.path); ctx.setLineDash([]); };
   const layer = document.createElement('canvas'), lx = layer.getContext('2d')!;
-  const text = (t: string, x: number, y: number, align: CanvasTextAlign = 'left') => { ctx.textAlign = align; ctx.fillText(t, x, y); };
   const draw = () => {
     ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
     const [mx, my] = mid();
@@ -95,7 +87,6 @@ export function board(canvas: HTMLCanvasElement, opts: { reduced: boolean; onSha
     }
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     ctx.strokeStyle = INK; ctx.beginPath(); ctx.moveTo(mx - 7, my); ctx.lineTo(mx + 7, my); ctx.moveTo(mx, my - 7); ctx.lineTo(mx, my + 7); ctx.stroke();
-    ctx.font = "500 12px 'Special Gothic Variable', sans-serif"; ctx.textBaseline = 'middle';
     // Closed shapes print so that ink on ink turns back to paper: overlapping copies interlace instead of clotting.
     lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-over'; lx.clearRect(0, 0, layer.width, layer.height);
     lx.setTransform(d, 0, 0, d, 0, 0); lx.lineJoin = 'round'; lx.lineCap = 'round'; lx.fillStyle = INK; lx.strokeStyle = INK;
@@ -117,7 +108,7 @@ export function board(canvas: HTMLCanvasElement, opts: { reduced: boolean; onSha
     const s = shapes[shapes.length - 1], a = s ? now - s.born : 0, show = s ? ramp(0, 0.3, a) * (1 - ramp(3.2, 4.4, a) * (user ? 0.85 : 0)) : 0;
     if (s && show > 0) {
       ctx.save(); ctx.globalAlpha *= show;
-      // Construction: the hand's line, the rules that box the shape in, its corners or levers, and a dimension.
+      // Construction: the hand's line, the rules that box the shape in, and its corners or levers.
       ctx.strokeStyle = SPARK; ctx.setLineDash([1, 5]); ctx.lineWidth = 1.6; ctx.beginPath(); s.raw.forEach((p, k) => (k ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.stroke(); ctx.setLineDash([]);
       const xs = s.spots.map((p) => p[0]), ys = s.spots.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), sweep = ramp(0, 0.7, a);
       ctx.strokeStyle = ink(0.3); ctx.lineWidth = 1; ctx.beginPath();
@@ -128,11 +119,6 @@ export function board(canvas: HTMLCanvasElement, opts: { reduced: boolean; onSha
       ctx.strokeStyle = SPARK; ctx.fillStyle = SPARK; ctx.beginPath(); s.levers.forEach(([p, q]) => { ctx.moveTo(...p); ctx.lineTo(...q); }); ctx.stroke();
       s.levers.forEach(([, q]) => { ctx.beginPath(); ctx.arc(q[0], q[1], 2.4, 0, Math.PI * 2); ctx.fill(); });
       s.corners.forEach((p) => ctx.fillRect(p[0] - 3, p[1] - 3, 6, 6));
-      ctx.strokeStyle = INK; ctx.fillStyle = INK;
-      // The width is measured on whichever side is further from the middle, clear of the other copies.
-      const up = (y0 + y1) / 2 < my, y = up ? Math.max(16, y0 - 18) : Math.min(H - 16, y1 + 18);
-      ctx.beginPath(); ctx.moveTo(x0, y - 5); ctx.lineTo(x0, y + 5); ctx.moveTo(x1, y - 5); ctx.lineTo(x1, y + 5); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
-      text(`${Math.round(x1 - x0)}`, (x0 + x1) / 2, y + (up ? -10 : 11), 'center');
       ctx.restore();
     }
     ctx.globalAlpha = 1;
@@ -140,7 +126,6 @@ export function board(canvas: HTMLCanvasElement, opts: { reduced: boolean; onSha
     if (at.on > 0.02) {
       ctx.globalAlpha = at.on; ctx.strokeStyle = ink(0.42); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(at.x, 0); ctx.lineTo(at.x, H); ctx.moveTo(0, at.y); ctx.lineTo(W, at.y); ctx.stroke();
       ctx.fillStyle = SPARK; ctx.fillRect(at.x - 4.5, at.y - 4.5, 9, 9);
-      const r = at.x > W - 130; ctx.fillStyle = INK; if (user) text(`x ${((at.x - mx) / G).toFixed(1)}  y ${((my - at.y) / G).toFixed(1)}`, at.x + (r ? -14 : 14), at.y + (at.y > H - 30 ? -16 : 16), r ? 'right' : 'left');
       ctx.globalAlpha = 1;
     }
   };
@@ -182,13 +167,6 @@ export function board(canvas: HTMLCanvasElement, opts: { reduced: boolean; onSha
     turns(n) { turns = n; shapes.forEach(sort); if (opts.reduced) draw(); },
     undo() { shapes.pop(); count(); },
     clear() { shapes = []; count(); if (!user) { user = true; pen = null; trail = []; at.on = 0; opts.onUser(); } },
-    svg() {
-      if (!shapes.length) return null;
-      const [mx, my] = mid();
-      const put = (s: Placed) => s.copies.map((j) => turned(s.d, (j / turns) * Math.PI * 2, [mx, my]));
-      const solid = shapes.filter((s) => s.closed).flatMap(put).join(''), lines = shapes.filter((s) => !s.closed).flatMap(put);
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.round(W)} ${Math.round(H)}">${solid && `<path d="${solid}" fill="${INK}" fill-rule="evenodd"/>`}${lines.length ? `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${lines.map((l) => `<path d="${l}" stroke="#fff" stroke-width="${PEN + 8}"/><path d="${l}" stroke="${INK}" stroke-width="${PEN}"/>`).join('')}</g>` : ''}</svg>`;
-    },
     dispose() { stop(); canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', drag); canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up); canvas.removeEventListener('pointerleave', out); },
   };
 }

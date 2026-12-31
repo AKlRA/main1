@@ -80,7 +80,7 @@ export default function QuoteModal() {
               <div>
                 <h2 id={titleId} className="text-title">Let’s talk</h2>
                 <p className="mt-2 max-w-sm text-soft">
-                  Tell us what you need. An engineer replies within one working day, and the quote is free.
+                  Tell us what you need. One of us will reply within one working day, and the quote is free.
                 </p>
               </div>
               <button

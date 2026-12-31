@@ -113,7 +113,7 @@ export default function Process() {
   return (
     <section ref={root} id="process" className="grid-lines relative overflow-clip px-(--gutter) py-[calc(var(--u)*1.5)] max-lg:pt-[calc(var(--nav)+var(--u)/2)]">
       <Tiles cells={WIDE} small={SMALL} />
-      <Drafted text="How an idea becomes a product" className="max-w-[14ch] text-display lg:ml-(--u)" />
+      <Drafted text="What working with us looks like" className="max-w-[15ch] text-display lg:ml-(--u)" />
       <div className="relative lg:ml-(--u) lg:mt-(--u) lg:grid lg:min-h-[calc(var(--u)*8.4)] lg:grid-cols-[calc(var(--u)*9)_1fr]">
         <div className="pointer-events-none max-lg:sticky max-lg:top-0 max-lg:z-10 max-lg:-mx-(--gutter) max-lg:border-b max-lg:border-text/25 max-lg:bg-paper max-lg:px-(--gutter) max-lg:pt-(--nav) lg:absolute lg:-right-(--gutter) lg:-top-(--u) lg:h-[calc(var(--u)*9.6)] lg:w-[calc(var(--u)*9.8)]">
           <canvas ref={canvas} role="img" aria-label={`Line drawing for the ${step.title.toLowerCase()} stage`} className="h-[min(38svh,calc(var(--u)*6))] w-full lg:h-full" />

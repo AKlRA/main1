@@ -13,7 +13,7 @@ export default function Team() {
       <div className="relative grid px-(--gutter) pt-[calc(var(--nav)+var(--u))] lg:min-h-[calc(var(--u)*9)] lg:grid-cols-[1fr_calc(var(--u)*5)] lg:pr-[calc(var(--u)*2)] lg:pt-0">
         <div className="self-center lg:ml-(--u)">
           <Drafted as="h1" text="You talk to the people who build it" className="max-w-[12ch] text-display" />
-          <p className="mt-6 max-w-[42ch] text-lead text-soft">Four engineers, no account managers in between. Each of us works across design, frontend and backend, so nothing gets lost on the way.</p>
+          <p className="mt-6 max-w-[42ch] text-lead text-soft">There are four of us and no account managers. We all work on design, frontend and backend, so you can ask any of us about any part of your project.</p>
         </div>
         <Mosaic src="/art/woman.webp" alt="Bengali woodcut of a woman holding a peacock" cols={5} rows={7} ratio={960 / 1537} className="mt-10 w-[calc(var(--u)*5)] lg:mt-(--nav) max-lg:ml-auto" />
       </div>

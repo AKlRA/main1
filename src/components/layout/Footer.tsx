@@ -26,7 +26,7 @@ export default function Footer() {
           <div data-surface="ink" className="bg-ink text-white max-lg:mx-(--gutter) lg:absolute lg:left-[calc(var(--u)*10)] lg:top-[calc(var(--u)*2)] lg:h-[calc(var(--u)*4)] lg:w-[calc(var(--u)*8)]">
             <div className="flex h-full flex-col justify-center gap-[clamp(0.75rem,1.4vw,1.75rem)] p-6 text-right lg:px-(--u) lg:py-4">
               <h2 className="text-display">Put your idea <br className="max-lg:hidden" />in good hands</h2>
-              <p className="ml-auto max-w-[36ch] text-lead">Tell us what you want to build. An engineer reads every request and replies within one working day.</p>
+              <p className="ml-auto max-w-[36ch] text-lead">Tell us what you want to build. One of us will read it and reply within one working day.</p>
             </div>
           </div>
           <span aria-hidden className="absolute left-[calc(var(--u)*9)] top-[calc(var(--u)*6)] size-(--u) bg-ink max-lg:hidden" />

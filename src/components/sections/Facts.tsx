@@ -5,8 +5,8 @@ import { useReducedMotion } from '../../hooks/useMediaQuery';
 import Drafted from '../ui/Drafted';
 
 const FACTS = [
-  { n: projects.length, label: 'projects you can open and use', bg: '0 0' },
-  { n: team.length, label: 'engineers, and nobody in between', bg: '-12rem -5rem' },
+  { n: projects.length, label: 'projects you can visit', bg: '0 0' },
+  { n: team.length, label: 'engineers, and you deal with us directly', bg: '-12rem -5rem' },
   { n: 3, label: 'years of free maintenance', bg: '-23rem -2rem' },
 ];
 const names = projects.filter((p) => p.category !== 'Personal Portfolio');
@@ -54,8 +54,8 @@ export default function Facts() {
       <span aria-hidden className="absolute left-0 top-0 size-(--u) bg-paper" />
       <span aria-hidden className="absolute right-0 top-0 size-(--u) bg-paper" />
       <div className="px-[calc(var(--u)/2)] lg:px-(--u)">
-        <Drafted text="What we have built so far" className="max-w-[14ch] text-display" />
-        <p className="mt-5 max-w-[42ch] text-white/75">Two we counted, and one we promise.</p>
+        <Drafted text="What we’ve built so far" className="max-w-[14ch] text-display" />
+        <p className="mt-5 max-w-[42ch] text-white/75">All {projects.length} projects are on the work page, with links.</p>
         <ol className="mt-(--u) lg:mt-[calc(var(--u)*1.5)] lg:grid lg:grid-cols-3">
           {FACTS.map((f, i) => (
             <li key={f.label} className="flex items-end justify-between gap-6 border-b border-white/20 pb-6 pt-12 lg:flex-col lg:items-start lg:justify-end lg:gap-8 lg:pb-8">

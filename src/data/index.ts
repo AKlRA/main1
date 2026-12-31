@@ -241,10 +241,10 @@ export const projects: Project[] = [
 ];
 
 export const processSteps: ProcessStep[] = [
-  { id: 'discover', title: 'Discover', desc: 'We learn your goals, your customers and your technical limits, then agree the scope, the price and a plan in writing.', parts: ['Goals and users', 'Competitor review', 'Technical limits', 'Site map', 'Fixed scope'], seen: 2 },
-  { id: 'design', title: 'Design', desc: 'Wireframes first, then a prototype you can click through. Nothing goes to production code until you are happy with it.', parts: ['Wireframes', 'Interface design', 'Type and colour', 'Motion', 'Clickable prototype'], seen: 1 },
-  { id: 'engineer', title: 'Engineer', desc: 'Clean, modular code in React and Node.js, AI where it saves real work, and hosting that suits your traffic.', parts: ['Frontend', 'Backend and data', 'AI and automation', 'Integrations', 'Testing', 'Cloud hosting'], seen: 6 },
-  { id: 'launch', title: 'Launch', desc: 'Released without downtime, secured and set up for search. Then we stay: every project includes three years of maintenance.', parts: ['Release', 'Search setup', 'Security', 'Speed tuning', 'Three years of care'], seen: 16 },
+  { id: 'discover', title: 'Discover', desc: 'We ask about your business, your customers and anything we have to work around. Then you get the scope, the price and a plan in writing.', parts: ['Goals and users', 'Competitor review', 'Technical limits', 'Site map', 'Fixed scope'], seen: 2 },
+  { id: 'design', title: 'Design', desc: 'You see rough wireframes first, then a prototype you can click through. We don’t build the real thing until you’re happy with it.', parts: ['Wireframes', 'Interface design', 'Type and colour', 'Motion', 'Clickable prototype'], seen: 1 },
+  { id: 'engineer', title: 'Engineer', desc: 'We build it in React and Node.js, test it and set up hosting that suits your traffic. We add AI only where it saves you real work.', parts: ['Frontend', 'Backend and data', 'AI and automation', 'Integrations', 'Testing', 'Cloud hosting'], seen: 6 },
+  { id: 'launch', title: 'Launch', desc: 'It goes live without downtime, with security and search set up. We don’t disappear after that. Every project comes with three years of maintenance.', parts: ['Release', 'Search setup', 'Security', 'Speed tuning', 'Three years of maintenance'], seen: 16 },
 ];
 
 export const team: TeamMember[] = [

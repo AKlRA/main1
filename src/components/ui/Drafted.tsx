@@ -5,7 +5,7 @@ import { columns, unit } from '../../lib/grid';
 import { useReducedMotion } from '../../hooks/useMediaQuery';
 
 /** Names that keep their capitals. */
-const NAMES = /^(AI|Axoraa|Zoviq|Bengaluru)\W*$/;
+const NAMES = /^(AI|Axoraa|Zoviq|Bengaluru)(’s)?\W*$/;
 
 /** px between the letters and the pen that writes them. Its crosshair is 7px wide on that side, so this keeps it clear of the text. */
 const AHEAD = 17;

@@ -283,13 +283,3 @@ export function engineerShape(raw: P[], centre?: P): Shape | null {
   const straight = runs.every((r) => r.straight);
   return made({ kind: straight ? 'straight' : edges.length ? 'mixed' : 'curve', d: d + (shut ? 'Z' : ''), closed: shut, whole: !!even && !!centre && cx === centre[0] && cy === centre[1], corners: nodes, edges, levers, angles: [...turns].sort((a, b) => a - b), radius: soften.some(Boolean) ? radius : 0 });
 }
-
-/** The same path turned around a point. Arcs are circular, so only their ends move. */
-export const turned = (d: string, angle: number, [mx, my]: P) => {
-  const c = Math.cos(angle), s = Math.sin(angle);
-  return d.replace(/([MLCA])([^MLCAZ]*)/g, (_, k: string, rest: string) => {
-    const v = rest.trim().split(/\s+/).map(Number), lead = k === 'A' ? v.splice(0, 5) : [], out: number[] = [];
-    for (let i = 0; i < v.length; i += 2) { const x = v[i] - mx, y = v[i + 1] - my; out.push(f(mx + x * c - y * s), f(my + x * s + y * c)); }
-    return k + [...lead, ...out].join(' ');
-  });
-};
