@@ -97,7 +97,7 @@ const launch = (): Model => {
   }
   for (let i = 0; i < 6; i++) f.push(...box(-0.6, -0.96 + i * 0.3, -0.42, 0.2, 0.025, 0.2, 2));
   [[-0.7, -0.52], [-0.5, -0.52], [-0.7, -0.32], [-0.5, -0.32]].forEach(([x, z]) => f.push(...box(x, -0.96, z, 0.025, 1.54, 0.025)));
-  return { faces: f, notes: [{ at: [0.05, 1.1, 0], text: 'live', dx: 66, dy: -8 }, { at: [0.22, 0.36, 0.28], text: 'monitored', dx: 84, dy: -8 }, { at: [0.5, -0.7, 0.24], text: 'search ready', dx: 60, dy: 22 }], spans: [{ a: [0.95, -0.76, -0.5], b: [0.95, 1.16, -0.5], text: 'v1.0' }] };
+  return { faces: f, notes: [{ at: [0.05, 1.1, 0], text: 'live', dx: 66, dy: -8 }, { at: [0.22, 0.36, 0.28], text: 'secured', dx: 84, dy: -8 }, { at: [0.5, -0.7, 0.24], text: 'search ready', dx: 60, dy: 22 }], spans: [{ a: [0.95, -0.76, -0.5], b: [0.95, 1.16, -0.5], text: 'v1.0' }] };
 };
 
 export interface Blueprint { show: (i: number) => void; dispose: () => void }

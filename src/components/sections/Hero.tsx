@@ -42,7 +42,7 @@ export default function Hero() {
       <div className="absolute inset-x-0 bottom-(--u) flat:bottom-0">
         <Drafted as="h1" cells breaks={LINES} text="Websites, software and AI, engineered to earn their keep." className="hero-type" />
         <div className="hero-words flex h-[calc(var(--u)*2)] w-[calc(var(--u)*5)] items-center border border-rule bg-paper px-[calc(var(--u)/2)] sm:w-[calc(var(--u)*7)] flat:hidden">
-          <p className="max-w-[44ch] leading-[1.4] lg:text-lead">Axoraa is four engineers in Bengaluru. We build websites, apps and AI tools, and look after them once they’re live.</p>
+          <p className="max-w-[44ch] leading-[1.4] lg:text-lead">Axoraa is four engineers in Bengaluru. We build websites, apps and AI tools for businesses.</p>
         </div>
         <div className="flex">
           <TransitionLink to="/work" className="hero-door btn h-(--u)">Our work</TransitionLink>
