@@ -12,7 +12,7 @@ const put = (el: HTMLElement, face: Face) => {
   el.style.backgroundPosition = typeof face === 'number' ? `${((face % 6) / 5) * 100}% ${(Math.floor(face / 6) / 2) * 100}%` : '';
 };
 
-/** Loose tiles that open like shutters, then keep changing: now and then on their own, and under the pointer. */
+/** Loose tiles that open like shutters, then keep changing: one at a time, in no order. */
 export default function Tiles({ cells, small, className = '', wait = 80 }: { cells: Cell[]; small?: Cell[]; className?: string; /** ms before the first one opens. */ wait?: number }) {
   return (
     <>
@@ -63,13 +63,7 @@ function Field({ cells, className, wait }: { cells: Cell[]; className: string; w
     });
     }, { rootMargin: '-8% 0px' });
     io.observe(el);
-    const over = (e: PointerEvent) => {
-      const b = el.getBoundingClientRect();
-      if (e.clientY < b.top || e.clientY > b.bottom) return;
-      tiles.forEach((t, i) => { const r = t.getBoundingClientRect(); if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) { if (!t.dataset.on) { t.dataset.on = '1'; turn(i); } } else delete t.dataset.on; });
-    };
-    window.addEventListener('pointermove', over, { passive: true });
-    return () => { live = false; io.disconnect(); window.clearTimeout(timer); window.removeEventListener('pointermove', over); };
+    return () => { live = false; io.disconnect(); window.clearTimeout(timer); };
   }, [cells, reduced, wait]);
 
   return (

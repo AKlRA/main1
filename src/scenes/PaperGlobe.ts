@@ -194,9 +194,6 @@ export async function paperGlobe(canvas: HTMLCanvasElement, stage: Stage): Promi
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
   };
 
-  const pointer = { x: -1e4, y: -1e4 };
-  const move = (e: PointerEvent) => { if (e.pointerType === 'touch') return; const b = canvas.getBoundingClientRect(); pointer.x = e.clientX - b.left; pointer.y = e.clientY - b.top; };
-  window.addEventListener('pointermove', move, { passive: true });
 
   let target = 0, p = 0, intro = 0, idle = 0;
   const home = -HOME.lon * RAD;
@@ -210,7 +207,9 @@ export async function paperGlobe(canvas: HTMLCanvasElement, stage: Stage): Promi
     const tilt = 0.34 - 0.12 * turn;
     const cx = L.x, cy = L.top - L.r * 0.93 + dy;
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform2f(u.view, W, H); gl.uniform2f(u.centre, cx, cy); gl.uniform2f(u.pointer, pointer.x, pointer.y);
+    gl.uniform2f(u.view, W, H); gl.uniform2f(u.centre, cx, cy); 
+    // A ripple crosses the headline and turns its squares as it goes.
+    gl.uniform2f(u.pointer, W * (((time / 10) % 1) * 2.6 - 0.3), L.textY + Math.sin(time * 0.9) * L.textH * 0.4);
     gl.uniform1f(u.form, ramp(0.4, 0.8, p) * 1.0); gl.uniform1f(u.time, time); gl.uniform1f(u.r, L.r);
     gl.uniform1f(u.spin, spin); gl.uniform1f(u.tilt, tilt); gl.uniform1f(u.in, intro); gl.uniform1f(u.px, dpr);
     gl.drawArrays(gl.TRIANGLES, 0, count);
@@ -227,6 +226,6 @@ export async function paperGlobe(canvas: HTMLCanvasElement, stage: Stage): Promi
   });
   return {
     setProgress: (v) => { target = v; },
-    dispose() { stop(); window.removeEventListener('pointermove', move); gl.getExtension('WEBGL_lose_context')?.loseContext(); },
+    dispose() { stop(); gl.getExtension('WEBGL_lose_context')?.loseContext(); },
   };
 }

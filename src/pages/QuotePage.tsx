@@ -3,7 +3,7 @@ import { useDocumentMetadata } from '../hooks/useDocumentMetadata';
 
 export default function QuotePage() {
   useDocumentMetadata({
-    title: 'Free quotation | Axoraa',
+    title: 'Let’s talk | Axoraa',
     description: 'Tell Axoraa what you want to build and get a free, written quotation. An engineer replies within one working day.',
     canonical: 'https://axoraa.tech/quote'
   });

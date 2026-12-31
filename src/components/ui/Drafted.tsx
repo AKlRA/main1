@@ -74,10 +74,9 @@ export default function Drafted({ as: Tag = 'h2', text, className = '', style, c
       tl = gsap.timeline();
       tl.set(ruler, { opacity: 1 }).fromTo(ruler, { clipPath: 'inset(-20px 100% -20px 0)' }, { clipPath: 'inset(-20px -2px -20px -2px)', duration: 0.5, ease: 'ax.inOut' });
       rows.forEach((_, i) => {
-        const at = { x: 0 }, note = pens[i].firstElementChild as HTMLElement, cell = inks[i].offsetWidth, y = (i * 100 + 76.8).toFixed(1);
+        const at = { x: 0 }, cell = inks[i].offsetWidth;
         const place = () => {
           pens[i].style.transform = `translateX(${pad + at.x}px)`;
-          note.textContent = `X ${at.x.toFixed(1).padStart(6, '0')} Y ${y.padStart(5, '0')}`;
           inks[i].style.clipPath = `inset(0 ${Math.max(0, cell - pad - at.x)}px 0 0)`;
         };
         const go = 0.3 + i * 0.17;
@@ -86,8 +85,8 @@ export default function Drafted({ as: Tag = 'h2', text, className = '', style, c
           .to(inks[i], { clipPath: 'inset(0 0px 0 0)', duration: 0.25 })
           .to(pens[i], { opacity: 0, duration: 0.35 }, '>-0.1');
       });
-      // The readings go once they have been read, so that copying the heading copies only the heading.
-      tl.to(ruler, { opacity: 0, duration: 0.5 }, '>0.5').add(() => el.querySelectorAll('.note').forEach((n) => { n.textContent = ''; }));
+      // The number goes once it has been read, so that copying the heading copies only the heading.
+      tl.to(ruler, { opacity: 0, duration: 0.5 }, '>0.5').add(() => { ruler.querySelector('[data-n]')!.textContent = ''; });
     };
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); void arrived().then(() => { if (live) draw(); }); } }, { rootMargin: '0px 0px -12% 0px' });
     io.observe(el);
@@ -103,7 +102,7 @@ export default function Drafted({ as: Tag = 'h2', text, className = '', style, c
           {lines.map((l, i) => (
             <span key={i} className="drafted-line whitespace-nowrap">
               <span data-ink className={cells ? 'drafted-cell block' : 'block'}><span data-text className="inline-block">{l.map((w, k) => <Fragment key={k}>{word(w)}{k < l.length - 1 ? ' ' : ''}</Fragment>)}</span>{' '}</span>
-              <span aria-hidden className="drafted-pen"><span className="note absolute bottom-full left-1 mb-0.5 text-(--mark)" /></span>
+              <span aria-hidden className="drafted-pen" />
             </span>
           ))}
         </>

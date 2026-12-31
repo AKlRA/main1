@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { holdCover } from '../../motion/arrival';
 import { useReducedMotion } from '../../hooks/useMediaQuery';
 
-/** A drawing whose arm follows the pointer. If WebGL is missing, the picture passed as still is shown instead. */
+/** A drawing whose arm moves about by itself. If WebGL is missing, the picture passed as still is shown instead. */
 export default function Bend({ figure, label, eager, className = '' }: { figure: 'apollo' | 'iron'; label: string; /** Keep the page covered until it is drawn. */ eager?: boolean; className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();

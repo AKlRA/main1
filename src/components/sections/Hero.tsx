@@ -36,7 +36,7 @@ export default function Hero() {
       <Tiles wait={700} cells={BEHIND} small={S_BEHIND} />
       {/* He is larger than the page and stands behind the words, which cut into him along the grid. */}
       <div className="absolute aspect-[850/600] above:right-[-24%] above:top-[calc(var(--u)*0.55)] above:w-[max(205%,105svh)] beside:bottom-0 beside:right-[-1%] beside:h-[calc(100%-var(--u)*0.6)]">
-        <Bend figure="apollo" eager label="Engraving of a classical statue whose outstretched arm points to your cursor" className="absolute inset-0 size-full" />
+        <Bend figure="apollo" eager label="Engraving of a classical statue with a slowly moving outstretched arm" className="absolute inset-0 size-full" />
       </div>
       <Tiles wait={700} cells={FRONT} small={S_FRONT} />
       <div className="absolute inset-x-0 bottom-(--u) flat:bottom-0">

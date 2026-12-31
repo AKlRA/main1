@@ -1,5 +1,5 @@
 import { INK, ink, sheet, tint } from './palette';
-import { damp, frameLoop, ramp } from '../scenes/loop';
+import { frameLoop, ramp } from '../scenes/loop';
 
 type V = [number, number, number];
 /** Four corners, which of its four edges are inked, and a tone from bare paper (0) to solid (3). */
@@ -118,7 +118,7 @@ export function blueprint(canvas: HTMLCanvasElement, first: number, reduced: boo
   let from = now.map((f) => ({ p: f.p.map((v) => [...v]) as Face['p'], e: [...f.e], c: [...f.c], a: f.a, on: f.on }));
   const delay = Array.from({ length: N }, (_, i) => (Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1) * 0.42);
   let to = first, t = reduced ? 1 : 1.0001, notes = reduced ? 1 : 0;
-  let W = 1, H = 1, d = 1, yaw = 0.6, pitch = 0.5, px = 0, py = 0, gx = 0, gy = 0, time = 0;
+  let W = 1, H = 1, d = 1, yaw = 0.6, pitch = 0.5, time = 0;
 
   const flat = (v: V): V => {
     const c = Math.cos(yaw), s = Math.sin(yaw), x = v[0] * c - v[2] * s, z = v[0] * s + v[2] * c;
@@ -179,13 +179,10 @@ export function blueprint(canvas: HTMLCanvasElement, first: number, reduced: boo
       f.on = Math.round(A.on + ((C.on ?? 2) - A.on) * k);
     });
   };
-  const move = (e: PointerEvent) => { if (e.pointerType === 'touch') return; const b = canvas.getBoundingClientRect(); gx = Math.max(-1, Math.min(1, (e.clientX - b.left - b.width / 2) / window.innerWidth * 2)); gy = Math.max(-1, Math.min(1, (e.clientY - b.top - b.height / 2) / window.innerHeight * 2)); };
-  window.addEventListener('pointermove', move, { passive: true });
   const stop = frameLoop(canvas, (dt) => {
     if (reduced) return;
     time += dt;
-    px = damp(px, gx, 3, dt); py = damp(py, gy, 3, dt);
-    yaw = 0.62 + Math.sin(time * 0.24) * 0.24 + px * 0.55; pitch = 0.5 + py * 0.2;
+    yaw = 0.62 + Math.sin(time * 0.31) * 0.3 + Math.sin(time * 0.17) * 0.12; pitch = 0.5 + Math.sin(time * 0.23) * 0.1;
     if (t < 1) { t = Math.min(1, t + dt / 1.25); step(); }
     notes = t < 0.82 ? Math.max(0, notes - dt * 5) : Math.min(1.2, notes + dt * 0.95);
     draw();
@@ -197,6 +194,6 @@ export function blueprint(canvas: HTMLCanvasElement, first: number, reduced: boo
       to = i; t = 0;
       if (reduced) { t = 1; step(); draw(); }
     },
-    dispose() { stop(); window.removeEventListener('pointermove', move); },
+    dispose() { stop(); },
   };
 }

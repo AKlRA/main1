@@ -24,14 +24,14 @@ export interface CrawlerOptions {
   scale: (w: number, h: number) => number;
   /** Where it rests, as fractions of the host. */
   home: [number, number];
-  /** Places it strolls between when there is no pointer to chase. */
+  /** Places it strolls between, in no fixed order. */
   walk: [number, number][];
   reduced: boolean;
   /** Called when someone clicks it. It breaks up, then comes back somewhere else. */
   onFix?: () => void;
 }
 
-/** A flat paper cut-out with jointed limbs. It scuttles after the pointer on planted feet and reaches for it. */
+/** A flat paper cut-out with jointed limbs. It wanders about on planted feet, now strolling, now scuttling, and reaches ahead of itself. */
 export function crawler(canvas: HTMLCanvasElement, host: HTMLElement, rig: Rig, opts: CrawlerOptions) {
   const ctx = canvas.getContext('2d')!;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -59,11 +59,12 @@ export function crawler(canvas: HTMLCanvasElement, host: HTMLElement, rig: Rig, 
   let pinch = 0;
   let time = 0;
   let stroll = 0;
-  let wait = 0;
-  let pointer: V | null = null;
+  /** Seconds left at this spot, and whether it hurried there. */
+  let wait = 1;
+  let hurry = false;
+  /** A step to one side, so that it never walks the same line twice. */
+  const stray = { x: 0, y: 0 };
   let placed = false;
-  /** Seconds it ignores the pointer for after being fixed. */
-  let rested = 0;
 
   const toWorld = (p: V): V => {
     const x = (p.x - C.x) * s, y = (p.y - C.y) * s, c = Math.cos(th), n = Math.sin(th);
@@ -147,30 +148,29 @@ export function crawler(canvas: HTMLCanvasElement, host: HTMLElement, rig: Rig, 
     if (fx.gone()) {
       // It comes back at the stop furthest from where it was.
       const far = opts.walk.map(([x, y]) => ({ x: x * W, y: y * H })).sort((a, b) => Math.hypot(b.x - pos.x, b.y - pos.y) - Math.hypot(a.x - pos.x, a.y - pos.y))[0];
-      pos.x = far.x; pos.y = far.y; vel.x = vel.y = 0; rested = 1.6;
+      pos.x = far.x; pos.y = far.y; vel.x = vel.y = 0; wait = 1.6;
       plant();
       fx.back();
     }
-    rested = Math.max(0, rested - dt);
-    // What it is after: the pointer if it is over the section, otherwise the next spot on its walk.
-    let goal: V;
-    if (pointer && !rested) goal = pointer;
-    else {
-      const [x, y] = opts.walk[stroll % opts.walk.length];
-      goal = { x: x * W, y: y * H };
-      if (Math.hypot(goal.x - pos.x, goal.y - pos.y) < rig.reach * s * 1.05) { wait += dt; if (wait > 2.2) { wait = 0; stroll++; } }
+    const [hx, hy] = opts.walk[stroll];
+    const goal: V = { x: (hx + stray.x) * W, y: (hy + stray.y) * H };
+    if (Math.hypot(goal.x - pos.x, goal.y - pos.y) < rig.reach * s * 1.05) wait -= dt;
+    if (wait <= 0) {
+      stroll = (stroll + 1 + Math.floor(Math.random() * (opts.walk.length - 1))) % opts.walk.length;
+      stray.x = (Math.random() - 0.5) * 0.12; stray.y = (Math.random() - 0.5) * 0.12;
+      hurry = Math.random() < 0.4; wait = 0.8 + Math.random() * 2;
     }
     const dx = goal.x - pos.x, dy = goal.y - pos.y, d = Math.hypot(dx, dy) || 1;
     const near = rig.reach * s;
     const go = Math.max(0, Math.min(1, (d - near) / 120)) - Math.max(0, Math.min(0.5, (near * 0.55 - d) / 80));
-    const top = (pointer ? 460 : 190) * (0.6 + s * 0.6);
+    const top = (hurry ? 400 : 200) * (0.6 + s * 0.6);
     vel.x = damp(vel.x, (dx / d) * go * top, 5, dt);
     vel.y = damp(vel.y, (dy / d) * go * top, 5, dt);
     pos.x += vel.x * dt; pos.y += vel.y * dt;
     const turn = d > near * 0.3 ? wrap(Math.atan2(dy, dx) - rig.facing - th) : 0;
     spin = damp(spin, Math.max(-1.6, Math.min(1.6, turn * 1.9)), 6, dt);
     th += spin * dt;
-    pinch = damp(pinch, d < near * 1.15 && pointer ? 0.55 + 0.45 * Math.sin(time * 9) : 0, 10, dt);
+    pinch = damp(pinch, d < near * 1.15 && hurry ? 0.55 + 0.45 * Math.sin(time * 9) : 0, 10, dt);
 
     const speed = Math.hypot(vel.x, vel.y);
     const stride = 62 * s;
@@ -207,7 +207,7 @@ export function crawler(canvas: HTMLCanvasElement, host: HTMLElement, rig: Rig, 
       }
       reach(l, toLocal(t), 0.35);
     });
-    fx.step(dt, pointer && d < near * 1.5 ? 1 : 0);
+    fx.step(dt, hurry && d < near * 1.5 ? 1 : 0);
     draw();
     canvas.style.transform = `translate3d(${pos.x - half}px, ${pos.y - half}px, 0)`;
   };
@@ -229,27 +229,14 @@ export function crawler(canvas: HTMLCanvasElement, host: HTMLElement, rig: Rig, 
     ro.observe(host);
     return () => ro.disconnect();
   }
-  let last: PointerEvent | null = null;
-  const locate = () => {
-    if (!last) return;
-    const b = host.getBoundingClientRect();
-    const x = last.clientX - b.left, y = last.clientY - b.top;
-    pointer = x > 0 && y > 0 && x < b.width && y < b.height ? { x, y } : null;
-  };
-  const move = (e: PointerEvent) => { if (e.pointerType !== 'touch' || e.type === 'pointerdown') { last = e; locate(); } };
-  window.addEventListener('pointermove', move, { passive: true });
   const down = (e: PointerEvent) => {
-    move(e);
     const b = host.getBoundingClientRect();
     if (opts.onFix && !fx.busy() && Math.hypot(e.clientX - b.left - pos.x, e.clientY - b.top - pos.y) < rig.span * s * 0.42) { fx.smash(); opts.onFix(); }
   };
   window.addEventListener('pointerdown', down, { passive: true });
-  window.addEventListener('scroll', locate, { passive: true });
   const stop = frameLoop(host, frame, size);
   return () => {
     stop();
-    window.removeEventListener('pointermove', move);
     window.removeEventListener('pointerdown', down);
-    window.removeEventListener('scroll', locate);
   };
 }

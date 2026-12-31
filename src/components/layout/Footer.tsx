@@ -12,7 +12,7 @@ const WIDE: Cell[] = [
 ];
 const SMALL: Cell[] = [[0, 0, 9], [1, 0, 'ink'], [0, -2, 'line'], [-1, -1, 'ink'], [-2, -2, 6]];
 const PAGES = [
-  { label: 'Work', to: '/work' }, { label: 'Services', to: '/#services' }, { label: 'Process', to: '/#process' }, { label: 'Team', to: '/team' }, { label: 'Free quote', to: '/quote' },
+  { label: 'Work', to: '/work' }, { label: 'Services', to: '/#services' }, { label: 'Process', to: '/#process' }, { label: 'Team', to: '/team' }, { label: 'Let’s talk', to: '/quote' },
 ];
 
 export default function Footer() {
@@ -31,12 +31,12 @@ export default function Footer() {
           </div>
           <span aria-hidden className="absolute left-[calc(var(--u)*9)] top-[calc(var(--u)*6)] size-(--u) bg-ink max-lg:hidden" />
           <div className="flex justify-end max-lg:mx-(--gutter) lg:absolute lg:left-[calc(var(--u)*14)] lg:top-[calc(var(--u)*6)]">
-            <button type="button" onClick={openQuote} className="btn btn-night">Get a quote</button>
+            <button type="button" onClick={openQuote} className="btn btn-night">Let’s talk</button>
             <TransitionLink to="/work" className="btn btn-line">See the work</TransitionLink>
           </div>
         </div>
         <div className="relative z-10 mt-6 aspect-[1480/1240] w-[112%] lg:absolute lg:bottom-0 lg:left-0 lg:mt-0 lg:w-[calc(var(--u)*11.4)]">
-          <Bend figure="iron" label="Engraving of a sixteenth-century mechanical arm whose hand follows your pointer" className="absolute inset-0 size-full" />
+          <Bend figure="iron" label="Engraving of a sixteenth-century mechanical arm whose hand opens and closes" className="absolute inset-0 size-full" />
         </div>
       </section>
 

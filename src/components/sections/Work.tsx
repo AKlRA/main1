@@ -126,7 +126,7 @@ export default function Work() {
             <TransitionLink to="/work" onFocus={() => bring(STOPS - 1)} className="btn btn-paper">See all {projects.length} projects</TransitionLink>
           </li>
         </ol>
-        <canvas ref={figure} role="img" aria-label="Engraving of a woman whose outstretched hand presents each project and follows your pointer" className="pointer-events-none absolute left-0 top-0 z-10 max-w-none opacity-0 transition-opacity duration-700" />
+        <canvas ref={figure} role="img" aria-label="Engraving of a woman whose outstretched hand presents each project" className="pointer-events-none absolute left-0 top-0 z-10 max-w-none opacity-0 transition-opacity duration-700" />
         <img ref={fallback} src="/art/muse-still.webp" alt="" loading="lazy" className="pointer-events-none absolute left-0 top-0 z-10 max-w-none opacity-0" />
         <div ref={dots} role="group" aria-label="Projects" className="absolute right-[calc(var(--gutter)*0.25)] top-1/2 flex -translate-y-1/2 flex-col max-lg:hidden">
           {picks.map((p, i) => (

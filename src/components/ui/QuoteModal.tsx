@@ -78,9 +78,9 @@ export default function QuoteModal() {
           >
             <header className="flex items-start justify-between gap-6 px-6 pb-5 pt-5 md:px-9 md:pt-9">
               <div>
-                <h2 id={titleId} className="text-title">Get a quote</h2>
+                <h2 id={titleId} className="text-title">Let’s talk</h2>
                 <p className="mt-2 max-w-sm text-soft">
-                  It’s free. Tell us what you need and an engineer replies within one working day.
+                  Tell us what you need. An engineer replies within one working day, and the quote is free.
                 </p>
               </div>
               <button

@@ -9,8 +9,8 @@ export interface Figure<S> {
   /** The part of the drawing shown in the canvas: x, y, w, h. */
   view: [number, number, number, number];
   layers: Layer[];
-  /** Seconds the figure keeps following a pointer that has stopped. */
-  hold?: number;
+  /** Points it reaches for, in drawing units. It drifts between them in no fixed order. */
+  wander?: [number, number][];
   state: () => S;
   /** Move the joints towards a target given in drawing units, or towards rest when there is none. */
   update: (s: S, target: { x: number; y: number } | null, dt: number, time: number) => void;
@@ -73,7 +73,6 @@ export async function bender<S>(canvas: HTMLCanvasElement, fig: Figure<S>, opts:
 
   const state = fig.state();
   const out = { x: 0, y: 0 };
-  let target: { x: number; y: number } | null = null;
   const render = () => {
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     meshes.forEach((m, k) => {
@@ -91,25 +90,23 @@ export async function bender<S>(canvas: HTMLCanvasElement, fig: Figure<S>, opts:
     gl.viewport(0, 0, canvas.width, canvas.height);
     render();
   };
-  const seen = { x: 0, y: 0, at: -1 };
-  const move = (e: PointerEvent) => { if (e.pointerType !== 'touch' || e.type === 'pointerdown') { seen.x = e.clientX; seen.y = e.clientY; seen.at = performance.now(); } };
-  window.addEventListener('pointermove', move, { passive: true });
-  window.addEventListener('pointerdown', move, { passive: true });
+  // It picks a point, eases over to it, stays a moment, and picks another.
+  const spots = fig.wander;
+  const aim = { x: 0, y: 0, vx: 0, vy: 0 };
+  let spot = 0, left = 0;
+  if (spots) { spot = Math.floor(Math.random() * spots.length); [aim.x, aim.y] = spots[spot]; }
   const stop = frameLoop(canvas, (dt, time) => {
     if (opts.reduced) return;
-    target = null;
-    if (seen.at > 0 && performance.now() - seen.at < (fig.hold ?? 6) * 1000) {
-      const b = canvas.getBoundingClientRect();
-      const fx = (seen.x - b.left) / b.width;
-      target = { x: fig.view[0] + (opts.mirror ? 1 - fx : fx) * fig.view[2], y: fig.view[1] + ((seen.y - b.top) / b.height) * fig.view[3] };
+    if (spots) {
+      left -= dt;
+      if (left <= 0) { spot = (spot + 1 + Math.floor(Math.random() * (spots.length - 1))) % spots.length; left = 1.8 + Math.random() * 2.4; }
+      [aim.x, aim.vx] = spring(aim.x, aim.vx, spots[spot][0], 2.4, dt); [aim.y, aim.vy] = spring(aim.y, aim.vy, spots[spot][1], 2.4, dt);
     }
-    fig.update(state, target, dt, time);
+    fig.update(state, spots ? aim : null, dt, time);
     render();
   }, size);
   return () => {
     stop();
-    window.removeEventListener('pointermove', move);
-    window.removeEventListener('pointerdown', move);
     gl.getExtension('WEBGL_lose_context')?.loseContext();
   };
 }
@@ -151,6 +148,7 @@ const under = (x: number) => 352 + 24 * ss(700, 560, x) + 14 * ss(850, 960, x);
 const RAISE = 0.3;
 export const APOLLO: Figure<ApolloState> = {
   view: [190, 40, 850, 600],
+  wander: [[1000, 60], [960, 150], [1010, 250], [890, 20], [980, 330], [1030, 110]],
   layers: [{ src: '/art/apollo.webp', box: [190, 60, 844, 740] }],
   state: () => ({ up: -RAISE, fore: -RAISE * 1.15, head: 0, vu: 0, vf: 0, vh: 0, x: 0, cloth: hang(), t: 0 }),
   update(s, t, dt, time) {
@@ -161,7 +159,7 @@ export const APOLLO: Figure<ApolloState> = {
       up = front ? clamp(-0.36, 0.26, a * 0.62) : up;
       const ex = 612 + Math.cos(up + 0.29) * 155, ey = 300 + Math.sin(up + 0.29) * 155;
       fore = front ? clamp(-0.4, 0.36, wrap(Math.atan2(t.y - ey, t.x - ex) + 0.155) - up) : fore;
-      head = clamp(-0.1, 0.12, a * 0.16);
+      head = clamp(-0.12, 0.12, a * 0.17 + 0.03 + Math.sin(time * 0.37) * 0.05);
     }
     [s.up, s.vu] = spring(s.up, s.vu, up, 6.2, dt); [s.fore, s.vf] = spring(s.fore, s.vf, fore, 7.4, dt); [s.head, s.vh] = spring(s.head, s.vh, head, 4, dt);
     const wrist = { x: 900, y: 330 };
@@ -197,7 +195,7 @@ export const APOLLO: Figure<ApolloState> = {
 };
 
 interface MuseState { up: number; fore: number; hand: number; vu: number; vf: number; vh: number; lean: number; vl: number; t: number }
-/** What the reaching arm is after when there is no pointer: a point in drawing units. */
+/** What the reaching arm is after: a point in drawing units. */
 export interface Lure { x: number; y: number; on: number }
 
 /** A woman pointing to the sky, engraved after Thomas Stothard (Wellcome Collection, public domain). Shoulder, elbow and wrist follow the target. */
@@ -211,22 +209,21 @@ export const muse = (lure: Lure): Figure<MuseState> => {
   };
   return {
     view: [200, -190, 1290, 1470],
-    hold: 1.6,
     layers: [{ src: '/art/muse.webp', box: [200, 70, 980, 1360] }],
     state: () => ({ up: 0, fore: 0, hand: 0, vu: 0, vf: 0, vh: 0, lean: 0, vl: 0, t: 0 }),
     update(s, t, dt, time) {
-      const goal = t && t.x > 640 ? t : lure.on > 0.01 ? lure : null;
+      const goal = t ?? (lure.on > 0.01 ? lure : null);
       let up = Math.sin(time * 0.6) * 0.05, fore = Math.sin(time * 0.6 - 0.7) * 0.07 + 0.1, hand = Math.sin(time * 0.6 - 1.5) * 0.08, lean = Math.sin(time * 0.5) * 0.006;
       if (goal) {
         // Two bones and a target: the elbow opens as the hand has further to go.
-        const dx = goal.x - S.x, dy = goal.y - S.y + Math.sin(time * 1.1) * 6;
+        const dx = goal.x - S.x + Math.sin(time * 0.7) * 10, dy = goal.y - S.y + Math.sin(time * 1.1) * 12;
         const d = clamp(Math.abs(L1 - L2) + 90, (L1 + L2) * 0.985, Math.hypot(dx, dy));
         const a = Math.atan2(dy, dx);
         const q = Math.acos(clamp(-1, 1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)));
         const e = Math.acos(clamp(-1, 1, (L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2)));
         up = clamp(-0.55, 1.15, wrap(a + q - A1));
         fore = clamp(-0.45, 1.15, wrap(a + q - (Math.PI - e) - A2) - up);
-        hand = clamp(-0.3, 0.42, (up + fore) * 0.16 + Math.sin(time * 1.3) * 0.05);
+        hand = clamp(-0.3, 0.42, (up + fore) * 0.16 + Math.sin(time * 1.3) * 0.07 + Math.sin(time * 0.47) * 0.09);
         lean = clamp(-0.02, 0.035, (a + 0.7) * 0.03);
       }
       [s.up, s.vu] = spring(s.up, s.vu, up, 6, dt); [s.fore, s.vf] = spring(s.fore, s.vf, fore, 7, dt);
@@ -263,8 +260,11 @@ export const IRON: Figure<IronState> = (() => {
   const TURN = 1, E = { x: 1130, y: 590 }, W = { x: 455, y: 930 }, G = { x: 262, y: 1070 }, TH = { x: 330, y: 930 };
   const L = Math.hypot(W.x - E.x, W.y - E.y) + 260;
   const A = Math.atan2(W.y - E.y, W.x - E.x) + TURN;
+  // Around its own reach, near enough to grasp at and too far to.
+  const at = (turn: number, far: number): [number, number] => [E.x + Math.cos(A + turn) * L * far, E.y + Math.sin(A + turn) * L * far];
   return {
     view: [20, -440, 1480, 1240],
+    wander: [at(-0.25, 1), at(0.1, 1.3), at(0.32, 1.02), at(-0.08, 0.96), at(0.2, 1.35), at(-0.32, 1.3)],
     layers: [{ src: '/art/iron.webp', box: [60, 0, 1290, 1160] }],
     state: () => ({ a: 0, b: 0, c: 0, g: 0, va: 0, vb: 0, vc: 0, vg: 0, t: 0 }),
     update(s, t, dt, time) {

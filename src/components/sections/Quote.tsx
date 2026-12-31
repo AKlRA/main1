@@ -18,8 +18,8 @@ export default function Quote() {
         <Tiles cells={WIDE} small={[]} />
         <div className="relative grid gap-10 px-(--gutter) py-12 lg:grid-cols-[1fr_minmax(0,calc(var(--u)*9))] lg:gap-(--u) lg:py-[calc(var(--u)*0.9)] lg:pr-[calc(var(--u)*1.5)]">
           <div className="lg:pt-[calc(var(--u)*0.6)]">
-            <Drafted as="h1" text="Get a free quotation" className="max-w-[11ch] text-display" />
-            <p className="mt-6 max-w-[40ch] text-lead text-soft">We don’t publish a price list, because no two projects are the same size. Tell us what you want to build. The scope and the price come back in writing, and you decide from there.</p>
+            <Drafted as="h1" text="Let’s talk about your idea" className="max-w-[11ch] text-display" />
+            <p className="mt-6 max-w-[40ch] text-lead text-soft">We don’t publish a price list, because no two projects are the same size. Tell us what you want to build. The scope and the price come back in writing, free of charge, and you decide from there.</p>
           </div>
           <div id="quote-form" className="scroll-mt-[calc(var(--nav)+1rem)] border border-ink bg-white p-6 md:p-9">
             <QuoteForm source="Quotation page" />

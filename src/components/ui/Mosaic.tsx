@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useReducedMotion } from '../../hooks/useMediaQuery';
 
-/** A picture on tiles. Some are always face down, and the pointer turns them over. */
+/** A picture on tiles. A few are always face down, and which ones keeps changing. */
 export default function Mosaic({ src, alt, cols, rows, ratio, className = '' }: { src: string; alt: string; cols: number; rows: number; ratio: number; className?: string }) {
   const root = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
@@ -24,9 +24,7 @@ export default function Mosaic({ src, alt, cols, rows, ratio, className = '' }: 
       if (down.length > tiles.length * 0.2) turn(down.shift()!, false);
     };
     const id = window.setInterval(() => { if (!document.hidden) flip(); }, 620);
-    const over = (e: PointerEvent) => { const t = e.target as HTMLElement; if (down.includes(t)) { down.splice(down.indexOf(t), 1); turn(t, false); } else { down.push(t); turn(t, true); } };
-    tiles.forEach((t) => t.addEventListener('pointerenter', over));
-    return () => { window.clearInterval(id); tiles.forEach((t) => t.removeEventListener('pointerenter', over)); };
+    return () => { window.clearInterval(id); };
   }, [src, reduced]);
   // The picture covers the grid from its top edge.
   const h = (cols / rows) / ratio;

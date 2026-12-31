@@ -14,7 +14,7 @@ import Tiles, { type Cell } from '../ui/Tiles';
 const ROWS = [
   { label: 'Home', to: '/' }, { label: 'Work', to: '/work' }, { label: 'Team', to: '/team' },
   null,
-  { label: 'Process', to: '/#process' }, { label: 'Drawing board', to: '/#vision' }, { label: 'Free quote', to: '/quote' },
+  { label: 'Process', to: '/#process' }, { label: 'Drawing board', to: '/#vision' }, { label: 'Let’s talk', to: '/quote' },
 ];
 const SERVICES = ['Websites', 'Mobile apps', 'AI tools', 'Internal software'];
 const SIDE: Cell[] = [[-5, 2, 13], [-4, 3, 'ink'], [-3, 2, 5], [-2, 3, 9], [-1, 4, 'ink'], [-4, 5, 7], [-2, 5, 1], [-5, 6, 'ink'], [-3, 6, 3], [-1, 7, 16]];
@@ -63,7 +63,7 @@ export default function Navbar() {
   // Columns drop one after another, starting under the button.
   useLayoutEffect(() => {
     const el = menu.current!, body = el.querySelector('[data-body]')!;
-    const drops = Array.from(el.querySelectorAll<HTMLElement>('[data-drop]')), lines = el.querySelectorAll('[data-in]'), rules = el.querySelectorAll('[data-rule]');
+    const drops = Array.from(el.querySelectorAll<HTMLElement>('[data-drop]')), lines = el.querySelectorAll('[data-in]'), rules = el.querySelectorAll('[data-rule]'), [across, down] = rules;
     if (!open && (el.style.visibility !== 'visible' || shownOn.current !== pathname || reduced)) { el.style.visibility = 'hidden'; return; }
     shownOn.current = pathname;
     el.style.visibility = 'visible';
@@ -76,7 +76,9 @@ export default function Navbar() {
       gsap.set(body, { opacity: 1 });
       drops.forEach((d, i) => tl.fromTo(d, { yPercent: -100, y: -28 }, { yPercent: 0, y: 0, duration: 0.42, ease: 'power2.in', onUpdate: read(d) }, (away(i) / far) * 0.34));
       tl.fromTo(lines, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.045, clearProps: 'transform' }, 0.52)
-        .fromTo(rules, { clipPath: 'inset(-12px 100% 100% -12px)' }, { clipPath: 'inset(-12px -12px -12px -12px)', duration: 0.7, ease: 'ax.inOut' }, 0.8);
+        // Each is drawn along its own length, from end to end.
+        .fromTo(across, { clipPath: 'inset(-4px 100% -4px 0%)' }, { clipPath: 'inset(-4px 0% -4px 0%)', duration: 0.9, ease: 'power2.inOut' }, 0.6)
+        .fromTo(down, { clipPath: 'inset(0% -4px 100% -4px)' }, { clipPath: 'inset(0% -4px 0% -4px)', duration: 1.1, ease: 'power2.inOut' }, 0.75);
     } else {
       tl.to(body, { opacity: 0, duration: 0.15 });
       drops.forEach((d, i) => tl.to(d, { yPercent: -100, y: -28, duration: 0.38, ease: 'power2.inOut', onUpdate: read(d) }, 0.08 + (away(i) / far) * 0.2));
@@ -104,7 +106,7 @@ export default function Navbar() {
         >
           <span className="absolute left-3 top-2.5 lowercase leading-tight"><Roll text={['Menu', 'Close']} on={open} /></span>
         </button>
-        <TransitionLink to="/quote" onClick={() => choose('/quote')} className="absolute right-0 top-0 flex h-(--nav) w-[calc(var(--u)*1.5)] items-end justify-end whitespace-nowrap border border-ink bg-paper px-2.5 py-2 lowercase max-[380px]:text-[0.95rem] leading-tight text-ink -outline-offset-4 transition-colors duration-300 hover:bg-ink hover:text-white lg:w-[calc(var(--u)*2)]">Free quote</TransitionLink>
+        <TransitionLink to="/quote" onClick={() => choose('/quote')} className="absolute right-0 top-0 flex h-(--nav) w-[calc(var(--u)*1.5)] items-end justify-end whitespace-nowrap border border-ink bg-paper px-2.5 py-2 lowercase max-[380px]:text-[0.95rem] leading-tight text-ink -outline-offset-4 transition-colors duration-300 hover:bg-ink hover:text-white lg:w-[calc(var(--u)*2)]">Let’s talk</TransitionLink>
       </header>
 
       <div ref={menu} id="menu" data-surface="night" data-lenis-prevent inert={!open} className="invisible fixed inset-0 overflow-y-auto overflow-x-clip text-white" style={{ zIndex: 'var(--z-menu)' }}>
