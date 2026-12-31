@@ -172,7 +172,7 @@
 /* Headings that draw themselves: see src/components/ui/Drafted.tsx. */
 .drafted-line { position: relative; display: block; width: max-content; }
 .drafted-cell { height: 1lh; background: var(--color-paper); padding-left: calc(var(--u) / 2); outline: 1px solid var(--color-rule); outline-offset: -1px; }
-.drafted-pen { position: absolute; left: 0; top: -0.1em; height: 0.72em; width: 1px; background: var(--mark); opacity: 0; pointer-events: none; }
+.drafted-pen { position: absolute; left: 0; top: 0; height: 0.62em; width: 1px; background: var(--mark); opacity: 0; pointer-events: none; }
 .drafted-pen::after { content: ''; position: absolute; left: -4px; bottom: -4px; width: 9px; height: 9px; border: 1px solid var(--mark); border-radius: 50%; }
 .drafted-pen::before { content: ''; position: absolute; left: -7px; bottom: 0; width: 15px; height: 1px; background: var(--mark); }
 .note { font-size: 0.6875rem; line-height: 1; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; text-transform: none; }

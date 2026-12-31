@@ -7,6 +7,9 @@ import { useReducedMotion } from '../../hooks/useMediaQuery';
 /** Names that keep their capitals. */
 const NAMES = /^(AI|Axoraa|Zoviq|Bengaluru)\W*$/;
 
+/** px between the letters and the pen that writes them. Its crosshair is 7px wide on that side, so this keeps it clear of the text. */
+const AHEAD = 17;
+
 interface Props {
   as?: 'h1' | 'h2' | 'p';
   text: string;
@@ -76,7 +79,7 @@ export default function Drafted({ as: Tag = 'h2', text, className = '', style, c
       rows.forEach((_, i) => {
         const at = { x: 0 }, cell = inks[i].offsetWidth;
         const place = () => {
-          pens[i].style.transform = `translateX(${pad + at.x}px)`;
+          pens[i].style.transform = `translateX(${pad + at.x + AHEAD}px)`;
           inks[i].style.clipPath = `inset(0 ${Math.max(0, cell - pad - at.x)}px 0 0)`;
         };
         const go = 0.3 + i * 0.17;
